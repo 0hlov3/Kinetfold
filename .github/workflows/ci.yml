@@ -34,13 +34,25 @@ jobs:
           xcodebuild -version
           swift --version
           xcrun simctl list runtimes
-          echo "Destination: $(make destination)"
+
+      # Pick the simulator once so every step uses the same device, and start booting
+      # it now: a cold simulator can take minutes to boot, and the UI test's app
+      # launch times out if it is still booting then.
+      - name: Select and boot simulator
+        run: |
+          destination="$(scripts/simulator-destination.sh)"
+          echo "Destination: $destination"
+          echo "DESTINATION=$destination" >> "$GITHUB_ENV"
+          xcrun simctl boot "${destination##*id=}"
 
       - name: Check formatting
         run: make lint
 
       - name: Build
         run: make build
+
+      - name: Wait for simulator
+        run: xcrun simctl bootstatus "${DESTINATION##*id=}" -b
 
       - name: Unit tests
         run: make test

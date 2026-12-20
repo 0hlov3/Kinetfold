@@ -85,7 +85,10 @@ All commands use the shared `Kinetfold` scheme
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push to `main` and on every pull request:
-toolchain info, `make lint`, `make build`, `make test`, and `make ui-test`. If tests fail,
+toolchain info, simulator selection, `make lint`, `make build`, `make test`, and
+`make ui-test`. It boots the simulator during the build and waits for it to finish
+booting before the tests run, because a cold simulator can make the UI test's app
+launch time out. If tests fail,
 it uploads the result bundles as an artifact.
 
 | | Local | CI |
