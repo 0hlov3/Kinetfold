@@ -7,14 +7,19 @@ appears. This document records the decisions and why they were made.
 ## Overview
 
 ```
-KinetfoldApp (@main, App lifecycle)
-└── RootView (TabView, tab selection in @SceneStorage)
-    ├── TodayView     ─┐
-    ├── PlansView      │  one NavigationStack per tab
-    ├── WorkoutsView   │
-    └── HistoryView   ─┘
-Models/    plain value types with domain logic (TrainingWeek)
+KinetfoldApp (@main, App lifecycle, opens the ModelContainer)
+├── RootView (TabView, tab selection in @SceneStorage)   if the store opened
+│   ├── TodayView     ─┐
+│   ├── PlansView      │  one NavigationStack per tab
+│   ├── WorkoutsView   │
+│   └── HistoryView   ─┘
+└── StorageErrorView                                      if it did not
+Models/        plain value types with domain logic (dates, workouts, plans, session logs)
+Persistence/   SwiftData schema, container, and the operations on the models
 ```
+
+The domain model, its persistence, and the rules for snapshots, scheduling, and history
+are described in [domain-model.md](domain-model.md).
 
 ## Repository layout
 
@@ -22,7 +27,8 @@ Models/    plain value types with domain logic (TrainingWeek)
 Kinetfold/                  app target (synchronized folder: files are picked up automatically)
   App/                      entry point, root view, tab definitions
   Features/<Feature>/       one folder per feature: its views and, later, its state
-  Models/                   domain types and logic, independent of SwiftUI
+  Models/                   domain types and logic, independent of SwiftUI and SwiftData
+  Persistence/              SwiftData schema (SchemaV1), container, model operations
   Resources/                asset catalog, String Catalog (Localizable.xcstrings)
 KinetfoldTests/             unit tests (Swift Testing)
 KinetfoldUITests/           UI tests (XCTest)
@@ -30,9 +36,9 @@ docs/                       documentation
 scripts/                    helper scripts used by the Makefile and CI
 ```
 
-Folders are created only when they hold code. `Persistence/`, `Services/`, and a shared
-UI components folder do not exist yet. They will be added together with the first code
-that needs them (see the roadmap).
+Folders are created only when they hold code. `Services/` and a shared UI components
+folder do not exist yet. They will be added together with the first code that needs them
+(see the roadmap).
 
 The Xcode project uses **file-system synchronized groups** (Xcode 16+): the `Kinetfold`,
 `KinetfoldTests`, and `KinetfoldUITests` folders are mirrored into the project, so adding,
@@ -65,23 +71,43 @@ Logic that does not depend on UI, like "which week contains this date", lives in
 Swift value types under `Models/` (for example, `TrainingWeek`). They are trivial to unit
 test and are marked `nonisolated` so they are not tied to the main actor (see Concurrency).
 
-### Persistence: SwiftData, directly from views (planned)
+### Persistence: SwiftData, directly from views
 
-SwiftData models will be read with `@Query` in views and written through the
-`ModelContext` from the environment. There will be no repository layer: SwiftData already
-abstracts storage, and `@Query` keeps views updated automatically. Wrapping it would lose
-that, with no clear benefit for a single-store, on-device app.
+SwiftData models are read with `@Query` in views and written through the `ModelContext`
+from the environment. There is no repository layer: SwiftData already abstracts storage,
+and `@Query` keeps views updated automatically. Wrapping it would lose that, with no
+clear benefit for a single-store, on-device app.
 
-Phase 1 deliberately has no models or `ModelContainer`, because the schema is designed in
-Phase 2.
+Operations that involve rules or several objects are methods on the models, in
+`Persistence/` (for example `TrainingPlan.addWorkout`, `WorkoutSession.start`). They take
+the context and `today`/`now` as parameters, validate, and save atomically through
+`ModelContext.commit`. The rules themselves are pure functions on value types in
+`Models/` (`OccurrenceReconciler`, `SessionLog`, `CalendarStatus`), tested without a
+database.
 
-**CloudKit readiness.** Models will follow CloudKit's constraints from the start, so iCloud
+**Entities and values.** Things with their own identity and lifecycle are SwiftData
+entities: templates, plans, plan entries, scheduled workouts, sessions. The structure
+inside a workout (steps, repeat blocks, exercises) and a session's log are `Codable`
+values stored as versioned JSON. See [domain-model.md](domain-model.md) for the
+trade-off and the format rules.
+
+**Schema versioning.** The models live in `SchemaV1: VersionedSchema`, with a
+`SchemaMigrationPlan` from the first release. Top-level type aliases point at the current
+version.
+
+**CloudKit readiness.** Models follow CloudKit's constraints from the start, so iCloud
 sync can be turned on later without migrating data:
 
 - every stored property is optional or has a default value
 - no `@Attribute(.unique)` constraints
-- all relationships are optional
+- all relationships are optional and have inverses
 - schema changes go through `VersionedSchema` and a migration plan
+
+CloudKit is explicitly disabled in the `ModelConfiguration` until sync is built.
+
+**Isolation.** The models are `nonisolated` (they are nested in the `nonisolated`
+`SchemaV1`) and not `Sendable`. The compiler keeps each one in the isolation domain of
+the context it came from; the app uses the main context.
 
 ### Dependency injection via the SwiftUI environment
 
@@ -110,7 +136,10 @@ target sets two Xcode 26+ build settings:
   actor instead of hopping to a background thread.
 
 Code that should run off the main actor, such as pure domain logic or later file parsing,
-opts out explicitly with `nonisolated`. The test targets do not use main-actor default
+opts out explicitly with `nonisolated`. For a `nonisolated` type, mark its extensions
+`nonisolated` too: otherwise their members and protocol conformances (such as `Codable`)
+are inferred to be main-actor isolated, and using them from nonisolated code fails to
+compile. The test targets do not use main-actor default
 isolation, so tests for main-actor types are marked `@MainActor`.
 
 ### Localization

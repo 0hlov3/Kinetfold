@@ -21,6 +21,16 @@
         }
       }
     },
+    "Kinetfold has not changed or deleted anything. Restart the app, free up storage, or install the latest version, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetfold hat nichts verändert oder gelöscht. Starte die App neu, gib Speicherplatz frei oder installiere die neueste Version und versuche es dann erneut."
+          }
+        }
+      }
+    },
     "No Training History" : {
       "localizations" : {
         "de" : {
@@ -117,6 +127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workouts, die du für heute planst, erscheinen hier."
+          }
+        }
+      }
+    },
+    "Your Data Could Not Be Opened" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten konnten nicht geöffnet werden"
           }
         }
       }

@@ -81,6 +81,14 @@ All commands use the shared `Kinetfold` scheme
   `-AppleLanguages (en)` so labels match.
 - Unit tests run inside the app (the app is the test host), so they can use
   `@testable import Kinetfold`.
+- **Persistence tests** create their own store with `TestStore` (in memory, one per
+  test). Tests of restarts use a store file in a temporary directory
+  (`withTemporaryDirectory`). Keep a reference to the `ModelContainer`: a `ModelContext`
+  does not keep its container alive, and using it afterwards crashes.
+- **Tests never touch the app's real store.** The app detects the test host and opens an
+  in-memory store; UI tests pass `-KinetfoldInMemoryStore`.
+- **Stored JSON fixtures** in `PayloadCodingTests` are a compatibility contract. Add new
+  fixtures when the format changes; never edit existing ones.
 
 ## Continuous integration
 
