@@ -12,7 +12,9 @@ destination="$(
   jq -r '
     .devices
     | to_entries
-    | map(select(.key | startswith("com.apple.CoreSimulator.SimRuntime.iOS-")))
+    # Plain runtimes only, e.g. "...SimRuntime.iOS-27-2". Skip device-specific
+    # variants such as "...SimRuntime.iOS-27-2-iPhone19-4" found on CI images.
+    | map(select(.key | test("^com\\.apple\\.CoreSimulator\\.SimRuntime\\.iOS-[0-9]+(-[0-9]+)*$")))
     | map(.version = (.key | ltrimstr("com.apple.CoreSimulator.SimRuntime.iOS-")
                            | split("-") | map(tonumber)))
     | sort_by(.version)

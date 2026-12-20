@@ -13,7 +13,8 @@ SOURCES     := Kinetfold KinetfoldTests KinetfoldUITests
 # Defaults to an iPhone on the newest installed iOS Simulator runtime.
 DESTINATION ?= $(shell scripts/simulator-destination.sh)
 
-XCODEBUILD = xcodebuild \
+XCODEBUILD = $(if $(strip $(DESTINATION)),,$(error No simulator destination found; install an iOS Simulator runtime or set DESTINATION)) \
+	xcodebuild \
 	-project $(PROJECT) \
 	-scheme $(SCHEME) \
 	-destination '$(DESTINATION)' \
