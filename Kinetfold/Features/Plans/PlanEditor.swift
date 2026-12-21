@@ -335,7 +335,7 @@ struct SlotRow: View {
         let template = templates.first { $0.id == slot.templateID }
         let snapshot = try? template?.snapshot()
         if slot.kind == .rest {
-            Label("Rest Day", systemImage: "moon.zzz")
+            RestDayLabel()
         } else {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
@@ -402,7 +402,7 @@ private struct SlotEditor: View {
                 }
             } else {
                 Section {
-                    Label("Rest Day", systemImage: "moon.zzz")
+                    RestDayLabel()
                 } footer: {
                     Text("A rest day only marks the day. Workouts on it stay scheduled.")
                 }

@@ -10,7 +10,7 @@ appears. This document records the decisions and why they were made.
 KinetfoldApp (@main, App lifecycle, opens the ModelContainer)
 ├── RootView (TabView, tab selection in @SceneStorage)   if the store opened
 │   ├── TodayView     ─┐
-│   ├── PlansView      │  one NavigationStack per tab
+│   ├── CalendarView   │  one NavigationStack per tab; plans are pushed from it
 │   ├── WorkoutsView   │
 │   └── HistoryView   ─┘
 └── StorageErrorView                                      if it did not

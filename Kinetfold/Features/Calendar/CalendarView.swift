@@ -111,6 +111,9 @@ struct CalendarView: View {
             } label: {
                 Label("Previous Week", systemImage: "chevron.left")
                     .labelStyle(.iconOnly)
+                    // The chevron alone is far smaller than a 44 pt hit target.
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityIdentifier("previous-week")
             Spacer()
@@ -125,6 +128,9 @@ struct CalendarView: View {
             } label: {
                 Label("Next Week", systemImage: "chevron.right")
                     .labelStyle(.iconOnly)
+                    // The chevron alone is far smaller than a 44 pt hit target.
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityIdentifier("next-week")
         }

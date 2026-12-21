@@ -62,7 +62,7 @@ private struct PreviewRow: View {
 
     var body: some View {
         if occurrence.kind == .rest {
-            Label("Rest Day", systemImage: "moon.zzz")
+            RestDayLabel()
         } else {
             let template = templates.first { $0.id == occurrence.templateID }
             let snapshot = try? template?.snapshot()

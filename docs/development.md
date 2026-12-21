@@ -98,6 +98,14 @@ All commands use the shared `Kinetfold` scheme
 - **UI tests with data** pass `-KinetfoldSampleData` together with
   `-KinetfoldInMemoryStore` (Debug builds only; ignored for any other store). Find
   elements by accessibility identifier where a label is localized.
+- **Accessibility audit:** `AccessibilityAuditUITests` runs Xcode's
+  `performAccessibilityAudit` on the calendar and plan screens for missing labels, small
+  hit regions, and wrong traits. Contrast and Dynamic Type audits are left out, because
+  they flag the system styles the design uses on purpose; check those in screenshots at
+  the largest text size. The audit does not replace trying a screen with VoiceOver.
+- **Simulated dates:** `-KinetfoldSimulatedNow <ISO 8601>` (Debug only) starts the app's
+  clock at that instant; plan and calendar UI tests use it with `TZ=Europe/Berlin` so
+  their dates are fixed.
 - **Screenshots** for review: `ScreenshotTests` is skipped unless the test runner gets
   `TEST_RUNNER_KINETFOLD_SCREENSHOTS=1`; `TEST_RUNNER_KINETFOLD_LANGUAGE=de`,
   `TEST_RUNNER_KINETFOLD_APPEARANCE=dark`, and

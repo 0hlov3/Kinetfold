@@ -69,8 +69,11 @@ Delivered in two pull requests, each reviewed on its own.
 - One-off workouts; rescheduling, reordering, replacing, customizing, skipping, and
   cancelling individual occurrences; reordering marks only the moved workout as
   changed (see [order within a day](domain-model.md#order-within-a-day))
-- "Update template only" versus "also update future workouts"
+- "Update template only" versus "also update future workouts", with the number of
+  scheduled workouts each choice affects
 - Activity icons and colors and status indicators in the planner
+- An unsigned Release build in CI (`make release-build`), and the app icon in its Any,
+  Dark, and Tinted appearances
 
 ## Phase 4.1: Calendar reservations and Apple Calendar
 
@@ -103,23 +106,28 @@ Starts after Phase 4 has been reviewed.
 Known gaps in what already exists. Fix them in whichever phase touches the area, or when
 they start to matter.
 
-- **The first weekday comes from the system locale.** New plans will default to the
-  region's week start; each plan stores its own, so existing plans never shift. A user
-  setting for the calendar's display may still be needed.
+- **The first weekday comes from the system locale.** New plans default to the region's
+  week start, and the calendar's weeks follow the region; each plan stores its own, so
+  existing plans never shift. A user setting for the calendar's display may still be
+  needed.
+- **The month view's markers are not read by VoiceOver.** `UICalendarView` does not
+  expose decorations to accessibility. Choosing a day announces what is planned, and
+  the week view and the selected day's list carry the same information as text.
+- **Unschedulable workouts are reported, not repaired.** A plan whose template cannot be
+  read shows which workouts it cannot schedule; the user picks another workout or
+  updates the app. There is no notification outside the plan's screens.
 - **VoiceOver has not been verified manually.** The app uses standard controls, custom
-  accessibility labels for steps and exercises, and VoiceOver actions for reordering,
-  and was checked at the largest Dynamic Type size in screenshots. Nobody has navigated
-  it with VoiceOver on a device or in the simulator yet.
+  accessibility labels for steps and exercises, VoiceOver actions for reordering and for
+  the calendar's row actions, and announces the selected day in the month view. It was
+  checked at the largest Dynamic Type size in screenshots, and Xcode's accessibility
+  audit runs on the planner screens in the UI tests. Nobody has navigated it with
+  VoiceOver on a device or in the simulator yet.
 - **iOS 26 has not been verified at runtime.** The deployment target is iOS 26.0, but the
   app has only run on iOS 27.3 (locally) and iOS 27.2 (CI). Install an iOS 26 simulator
   runtime and run the tests on it.
-- **No final app icon.** The asset catalog has an empty `AppIcon` slot.
 - **No planned duration for custom activities with exercises.** `StrengthWorkout` has
   no duration field; adding one needs a new payload format version. Decide before
   adding it.
-- **Applying template edits to scheduled workouts has no UI yet.** The editor saves the
-  template only (`update`); `updateAndApplyToFutureOccurrences` gets its choice with the
-  plan UI in Phase 4.
 - **Long text at the largest accessibility sizes.** Single-line fields (workout and
   exercise names) and picker values truncate, as in system apps; the full text is
   visible while editing.

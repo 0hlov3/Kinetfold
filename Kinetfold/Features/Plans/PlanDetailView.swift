@@ -113,7 +113,13 @@ private struct PlanDetailContent: View {
             if let start = plan.startDay, let end = plan.endDay {
                 LabeledContent("Period") { Text(verbatim: PlanText.period(start, end)) }
             }
-            LabeledContent("Repeats") { Text(PlanText.cycle(plan.cycleLengthInWeeks)) }
+            LabeledContent("Repeats") {
+                if plan.cycleLengthInWeeks <= 1 {
+                    Text("Every Week")
+                } else {
+                    Text("\(plan.cycleLengthInWeeks)-Week Cycle")
+                }
+            }
             if let weekStart = plan.weekStart {
                 LabeledContent("Weeks Start On") { Text(verbatim: weekStart.name(in: locale)) }
             }
@@ -254,7 +260,7 @@ private struct EntryLine: View {
 
     var body: some View {
         if entry.kindRaw == OccurrenceKind.rest.rawValue {
-            Label("Rest Day", systemImage: "moon.zzz")
+            RestDayLabel()
         } else {
             let snapshot = try? entry.template?.snapshot()
             Label {

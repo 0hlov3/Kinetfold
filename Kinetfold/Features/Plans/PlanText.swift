@@ -62,3 +62,15 @@ enum PlanText {
         }
     }
 }
+
+/// A rest day in a plan's rows, styled like the calendar's rest day rows: the symbol in
+/// `.secondary`, not in the accent color.
+struct RestDayLabel: View {
+    var body: some View {
+        Label {
+            Text("Rest Day")
+        } icon: {
+            Image(systemName: "moon.zzz").foregroundStyle(.secondary)
+        }
+    }
+}

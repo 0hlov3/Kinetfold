@@ -44,9 +44,7 @@ final class PlanUITests: XCTestCase {
     func testCancellingAPlanEditKeepsThePlan() {
         let app = launch()
         openBaseBlock(app)
-        XCTAssertTrue(
-            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Repeats every week'"))
-                .firstMatch.exists)
+        XCTAssertTrue(text(app, containing: "Every Week").exists)
 
         app.buttons["plan-edit"].tap()
         let name = app.textFields["plan-name"]
@@ -109,6 +107,10 @@ final class PlanUITests: XCTestCase {
         pump.firstMatch.tap()
         XCTAssertTrue(app.buttons["occurrence-plan"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["occurrence-plan"].label.contains("Strength"))
+        // The link opens the plan, where the pattern is edited.
+        app.buttons["occurrence-plan"].tap()
+        XCTAssertTrue(app.buttons["plan-edit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Strength"].exists)
     }
 
     /// Ending the running plan on Thursday shows what stays scheduled, and afterwards
