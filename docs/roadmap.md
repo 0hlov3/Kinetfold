@@ -40,6 +40,8 @@ The data model and its rules for every later phase, without UI
 - Editing a template changes only the template; unchanged saves keep the revision
 - Accessible reordering, English and German, light and dark mode, Dynamic Type
 - Debug-only sample workouts for previews and UI tests, in in-memory stores only
+- Semantic activity colors (running green, cycling blue, strength orange, custom
+  purple) for activity icons, defined once for later screens; see [design](design.md)
 
 ## Phase 4: Training plans and scheduling
 
@@ -47,6 +49,7 @@ The data model and its rules for every later phase, without UI
   and "update template only" versus "also update future workouts"
 - The Today view shows the scheduled workouts
 - Reconcile plans when the app becomes active on a new day
+- Mark workouts in the planner and on Today with their activity icon and color
 
 ## Phase 5: Doing a workout
 
@@ -95,6 +98,19 @@ they start to matter.
   alone; there is no repair or export yet.
 - **No heart rate zone profiles.** Targets store zone numbers; per-activity profiles, and
   storing the resolved values with each session, come with workout execution.
+
+## Ideas
+
+Candidates for later phases, not yet scheduled.
+
+- **Time-based strength exercises**, such as planks and wall sits: a hold duration per
+  set instead of repetitions. Today the sample plank uses one repetition and a note.
+  Needs a new payload format version.
+- **Optional planned duration for structured strength workouts** (strength workouts and
+  custom activities with exercises), so the planner can show how long they take. Needs
+  a new payload format version; see the backlog entry above.
+- **German training terminology.** Review terms such as "Schritte", "Belastung", and
+  "Offen" with German-speaking athletes and prefer the words they use.
 
 ## Before the first production release
 

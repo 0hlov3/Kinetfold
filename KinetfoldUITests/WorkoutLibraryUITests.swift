@@ -9,12 +9,17 @@ final class WorkoutLibraryUITests: XCTestCase {
     // MARK: Helpers
 
     @MainActor
-    private func launch(sampleData: Bool = false, language: String = "en") -> XCUIApplication {
+    private func launch(
+        sampleData: Bool = false, language: String = "en", contentSize: String? = nil
+    ) -> XCUIApplication {
         let app = XCUIApplication()
         let region = language == "de" ? "de_DE" : "en_US"
         app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", region]
         app.launchArguments += ["-KinetfoldInMemoryStore"]
         if sampleData { app.launchArguments += ["-KinetfoldSampleData"] }
+        if let contentSize {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize]
+        }
         app.launch()
         // The Workouts tab, found by position so the test also works in German.
         app.tabBars.buttons.element(boundBy: 2).tap()
@@ -332,5 +337,48 @@ final class WorkoutLibraryUITests: XCTestCase {
         app.buttons["Discard Changes"].tap()
         // The step is unchanged.
         XCTAssertTrue(button(startingWith: "Active, 1 hour", in: app).waitForExistence(timeout: 5))
+    }
+
+    // MARK: Detail
+
+    /// The sample workouts, in library order.
+    private let sampleNames = [
+        "5 × 1000 m Intervals", "Archery Practice", "Endurance Ride", "Full Body",
+        "Thursday BodyPump", "Zone 2 Run",
+    ]
+
+    @MainActor
+    func testDetailContentScrollsAboveTheTabBar() {
+        let app = launch(sampleData: true)
+        for name in sampleNames { assertDetailScrollsFully(name, in: app) }
+    }
+
+    @MainActor
+    func testDetailContentScrollsAboveTheTabBarAtLargestTextSize() {
+        let app = launch(
+            sampleData: true, contentSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        for name in ["5 × 1000 m Intervals", "Full Body"] {
+            assertDetailScrollsFully(name, in: app)
+        }
+    }
+
+    /// Opens a workout, scrolls to the end, and checks that the last row ends above the
+    /// tab bar, so nothing stays hidden behind it.
+    @MainActor
+    private func assertDetailScrollsFully(_ name: String, in app: XCUIApplication) {
+        let row = app.staticTexts[name]
+        for _ in 0..<10 where !(row.exists && row.isHittable) { app.swipeUp() }
+        row.tap()
+        let list = app.collectionViews.firstMatch
+        XCTAssertTrue(app.buttons["edit-workout"].waitForExistence(timeout: 5))
+        for _ in 0..<10 { list.swipeUp() }
+        let last = list.cells.element(boundBy: list.cells.count - 1)
+        let tabBar = app.tabBars.firstMatch
+        XCTAssertTrue(last.exists, "\(name): no rows")
+        XCTAssertLessThanOrEqual(
+            last.frame.maxY, tabBar.frame.minY, "\(name): the last row is behind the tab bar")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["new-workout"].firstMatch.waitForExistence(timeout: 5))
+        for _ in 0..<10 { app.collectionViews.firstMatch.swipeDown() }
     }
 }

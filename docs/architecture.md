@@ -37,7 +37,8 @@ scripts/                    helper scripts used by the Makefile and CI
 ```
 
 Folders are created only when they hold code. `Features/Workouts/Editor/` holds the
-editors and the few input components they share. `Services/` and an app-wide UI
+editors and the few input components they share. `Features/Shared/` holds presentation
+shared across features, such as each activity's icon and color. `Services/` and an app-wide UI
 components folder do not exist yet. They will be added together with the first code that needs them
 (see the roadmap).
 

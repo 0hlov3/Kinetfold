@@ -96,6 +96,8 @@ All commands use the shared `Kinetfold` scheme
   `TEST_RUNNER_KINETFOLD_CONTENT_SIZE=UICTContentSizeCategoryAccessibilityXXXL` select
   variants. Export the images with
   `xcrun xcresulttool export attachments --path <bundle> --output-path <dir>`.
+  Reduced copies of representative screens are in `docs/screenshots/`; replace them
+  when a screen changes visibly.
 - **Stored JSON fixtures** in `PayloadCodingTests` are a compatibility contract. Add new
   fixtures when the format changes; never edit existing ones.
 

@@ -50,6 +50,7 @@ See [docs/development.md](docs/development.md) for setup, commands, and conventi
 
 - [Architecture](docs/architecture.md): structure, patterns, and decisions
 - [Development](docs/development.md): toolchain, commands, testing, and CI
+- [Design](docs/design.md): visual conventions, colors, accessibility, and localization
 - [Roadmap](docs/roadmap.md): phases and planned features
 
 ## License

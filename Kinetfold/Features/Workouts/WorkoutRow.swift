@@ -20,7 +20,7 @@ struct WorkoutRow: View {
                     text(snapshot)
                 } icon: {
                     Image(systemName: template.activity?.systemImage ?? "questionmark.circle")
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(template.activity?.color ?? .secondary)
                 }
             }
         }

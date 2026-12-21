@@ -28,15 +28,6 @@ extension ActivityKind: Identifiable {
         case .custom: "New Custom Activity"
         }
     }
-
-    var systemImage: String {
-        switch self {
-        case .running: "figure.run"
-        case .cycling: "figure.outdoor.cycle"
-        case .strength: "figure.strengthtraining.traditional"
-        case .custom: "figure.mixed.cardio"
-        }
-    }
 }
 
 extension StepPhase {
