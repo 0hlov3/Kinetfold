@@ -441,6 +441,16 @@
         }
       }
     },
+    "Added by hand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Hand hinzugefügt"
+          }
+        }
+      }
+    },
     "All Activities" : {
       "localizations" : {
         "de" : {
@@ -491,6 +501,16 @@
         }
       }
     },
+    "Cancelled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestrichen"
+          }
+        }
+      }
+    },
     "Can’t Read This Workout" : {
       "localizations" : {
         "de" : {
@@ -527,6 +547,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Art des Inhalts ändern?"
+          }
+        }
+      }
+    },
+    "Completed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeschlossen"
           }
         }
       }
@@ -607,6 +637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radfahren"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
           }
         }
       }
@@ -991,12 +1031,42 @@
         }
       }
     },
+    "In Progress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft"
+          }
+        }
+      }
+    },
     "Keep Editing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weiter bearbeiten"
+          }
+        }
+      }
+    },
+    "Kinetfold couldn’t update the schedule of %@. Scheduled workouts are unchanged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetfold konnte den Zeitplan von %@ nicht aktualisieren. Die geplanten Workouts sind unverändert."
+          }
+        }
+      }
+    },
+    "Kinetfold couldn’t update your training plans. Your scheduled workouts are unchanged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetfold konnte deine Trainingspläne nicht aktualisieren. Deine geplanten Workouts sind unverändert."
           }
         }
       }
@@ -1017,6 +1087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuten"
+          }
+        }
+      }
+    },
+    "Missed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verpasst"
           }
         }
       }
@@ -1157,6 +1237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neues Workout"
+          }
+        }
+      }
+    },
+    "Next: %@, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: %1$@, %2$@"
           }
         }
       }
@@ -1381,12 +1471,32 @@
         }
       }
     },
+    "Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        }
+      }
+    },
     "Plan 1 to 50 sets." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plane 1 bis 50 Sätze."
+          }
+        }
+      }
+    },
+    "Planned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant"
           }
         }
       }
@@ -1621,6 +1731,16 @@
         }
       }
     },
+    "Rest Day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhetag"
+          }
+        }
+      }
+    },
     "Restore" : {
       "localizations" : {
         "de" : {
@@ -1721,6 +1841,16 @@
         }
       }
     },
+    "Skipped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersprungen"
+          }
+        }
+      }
+    },
     "Slowest" : {
       "localizations" : {
         "de" : {
@@ -1731,12 +1861,32 @@
         }
       }
     },
+    "Some Plans Couldn’t Be Updated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Pläne konnten nicht aktualisiert werden"
+          }
+        }
+      }
+    },
     "Some values need to be fixed." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einige Werte müssen korrigiert werden."
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
           }
         }
       }
@@ -1881,12 +2031,32 @@
         }
       }
     },
+    "The workout in your library has changed since this was scheduled." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Workout in deiner Bibliothek wurde geändert, nachdem es hier eingeplant wurde."
+          }
+        }
+      }
+    },
     "This repeat block is no longer part of the workout." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieser Wiederholungsblock gehört nicht mehr zum Workout."
+          }
+        }
+      }
+    },
+    "This scheduled workout was removed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses geplante Workout wurde entfernt."
           }
         }
       }
@@ -1971,6 +2141,36 @@
         }
       }
     },
+    "Today is a planned rest day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ist ein geplanter Ruhetag."
+          }
+        }
+      }
+    },
+    "Today is also marked as a rest day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ist außerdem als Ruhetag markiert."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        }
+      }
+    },
     "Two elements have the same identity. Delete one and add it again." : {
       "localizations" : {
         "de" : {
@@ -1987,6 +2187,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unbenannte Übung"
+          }
+        }
+      }
+    },
+    "Unreadable Entry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlesbarer Eintrag"
+          }
+        }
+      }
+    },
+    "Unreadable Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlesbares Workout"
           }
         }
       }
@@ -2107,6 +2327,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workouts, die du für heute planst, erscheinen hier."
+          }
+        }
+      }
+    },
+    "You changed this workout for this day only." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast dieses Workout nur für diesen Tag geändert."
+          }
+        }
+      }
+    },
+    "You moved this workout." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast dieses Workout verschoben."
           }
         }
       }

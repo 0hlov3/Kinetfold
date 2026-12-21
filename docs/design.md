@@ -88,8 +88,9 @@ Each activity has a color, defined once in
 - **Color never stands alone.** It tints the activity's icon, and the activity's name
   is always shown as text next to it. Someone who cannot tell green from orange loses
   nothing.
-- **Use it for activity indicators only**: the icon in a workout row now; later the
-  marker of a workout in the planner, on Today, and in History. Do not use it for
+- **Use it for activity indicators only**: the icon in a workout row and in a
+  scheduled workout row (Today); later the marker of a workout in the planner and in
+  History. Do not use it for
   backgrounds, text, or buttons, and do not change the accent color.
 - **Presentation only.** `ActivityKind` in `Models/` knows nothing about SwiftUI, and
   colors are never stored.
@@ -99,6 +100,28 @@ Each activity has a color, defined once in
   icon only repeats what the text says; it is not acceptable for anything that carries
   information on its own. With Increase Contrast, iOS uses darker variants.
 - A workout whose content cannot be read shows a `questionmark.circle` in `.secondary`.
+
+### Scheduled workouts and status
+
+A scheduled workout row (`ScheduledWorkoutRow`, shared by Today and later the calendar)
+shows the title in `.body`, then "time · activity · summary" in `.subheadline`
+`.secondary`, then the status. The status is always a symbol together with a word, in
+`.secondary`, so it never relies on color and never competes with the activity colors:
+
+| Status | Symbol |
+| --- | --- |
+| Planned | `circle` |
+| Completed | `checkmark.circle` |
+| In progress | `play.circle` |
+| Skipped | `forward.end` |
+| Missed | `exclamationmark.circle` |
+| Cancelled | `xmark.circle` |
+| Rest day | `moon.zzz` |
+
+Rows are listed in the day's order (`orderInDay`), never re-sorted by time. A **rest
+day** (planned rest, `moon.zzz`) and a **free day** (nothing scheduled) are different
+states with different texts; Today shows the next workout in both. Cancelled
+occurrences are not shown on Today.
 
 ## SF Symbols
 
@@ -121,6 +144,9 @@ colors are used. Check new screens in both (the screenshot test takes both, see
   - Editor text fields align leading instead of trailing.
   - Duration fields stack minutes and seconds vertically.
   - Segmented pickers become menus.
+  - Scheduled workout rows drop the activity icon; Today's date is abbreviated.
+  - Empty states scroll when they are taller than the screen, so their actions stay
+    reachable above the tab bar (a UI test checks this on Today).
 - Long values in single-line fields may truncate there, as in system apps.
 - Every control has a VoiceOver label. Rows combine their texts into one element and
   offer reordering and deletion as VoiceOver actions (`rowActions`).

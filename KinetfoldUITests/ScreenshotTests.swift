@@ -1,6 +1,6 @@
 import XCTest
 
-/// Captures screenshots of the workout screens for review. Skipped in normal test runs.
+/// Captures screenshots of the workout and Today screens for review. Skipped in normal test runs.
 ///
 /// Run it with environment variables for the test runner (xcodebuild passes variables
 /// prefixed with `TEST_RUNNER_` to it):
@@ -50,6 +50,49 @@ final class ScreenshotTests: XCTestCase {
         openEditor(of: "Thursday BodyPump", app: app, detail: nil)
         capture("6-custom-editor")
         closeEditor(app)
+    }
+
+    /// Today on Monday (two workouts, one completed), its detail, the rest day on
+    /// Tuesday, and the free day on Wednesday, from the sample schedule.
+    @MainActor
+    func testTodayScreens() {
+        for (index, instant) in [
+            "2026-12-21T10:00:00+01:00", "2026-12-22T10:00:00+01:00", "2026-12-23T10:00:00+01:00",
+        ].enumerated() {
+            let app = launchToday(at: instant)
+            if index == 0 {
+                let rows = app.buttons.matching(identifier: "today-workout")
+                XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
+                capture("today-1-workouts")
+                rows.element(boundBy: 1).tap()
+                XCTAssertTrue(app.navigationBars["Full Body"].waitForExistence(timeout: 5))
+                capture("today-2-detail")
+            } else {
+                XCTAssertTrue(app.buttons["next-workout"].waitForExistence(timeout: 10))
+                capture(index == 1 ? "today-3-rest-day" : "today-4-free-day")
+            }
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    private func launchToday(at instant: String) -> XCUIApplication {
+        let language = environment["KINETFOLD_LANGUAGE"] ?? "en"
+        let region = language == "de" ? "de_DE" : "en_US"
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", region]
+        app.launchArguments += [
+            "-KinetfoldInMemoryStore", "-KinetfoldSampleData", "-KinetfoldSampleSchedule",
+            "-KinetfoldSimulatedNow", instant,
+        ]
+        app.launchEnvironment["TZ"] = "Europe/Berlin"
+        if let size = environment["KINETFOLD_CONTENT_SIZE"] {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", size]
+        }
+        XCUIDevice.shared.appearance =
+            environment["KINETFOLD_APPEARANCE"] == "dark" ? .dark : .light
+        app.launch()
+        return app
     }
 
     @MainActor

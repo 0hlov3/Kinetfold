@@ -18,6 +18,13 @@
             location == .inMemory && arguments.contains(launchArgument)
         }
 
+        /// Together with `launchArgument`, also adds `insertSchedule`'s plan.
+        nonisolated static let scheduleArgument = "-KinetfoldSampleSchedule"
+
+        nonisolated static func shouldSeedSchedule(arguments: [String]) -> Bool {
+            arguments.contains(scheduleArgument)
+        }
+
         nonisolated static let zone2Run = WorkoutSnapshot(
             title: "Zone 2 Run", activity: .running,
             notes: "Easy, conversational pace.",
@@ -108,6 +115,52 @@
         static func insert(into context: ModelContext, now: Date = .now) throws {
             for workout in all {
                 try WorkoutTemplate.create(workout, now: now, in: context)
+            }
+        }
+
+        /// A four-week plan, "Base Block", starting on the Monday of `today`'s week:
+        ///
+        /// - Monday: Zone 2 Run at 07:00, then Full Body at 18:30
+        /// - Tuesday: rest day
+        /// - Wednesday: nothing
+        /// - Thursday: 5 × 1000 m Intervals at 18:00
+        /// - Saturday: Endurance Ride
+        ///
+        /// If today has workouts, the first one is completed, so screens show more than
+        /// one status. Call it after `insert`.
+        static func insertSchedule(into context: ModelContext, today: LocalDate, now: Date) throws {
+            let templates = Dictionary(
+                try context.fetch(FetchDescriptor<WorkoutTemplate>()).map { ($0.name, $0.id) },
+                uniquingKeysWith: { first, _ in first })
+            func workout(_ name: String, _ weekday: ISOWeekday, _ hour: Int?, _ minute: Int = 0)
+                -> PlanDraft.Slot
+            {
+                .workout(
+                    templates[name]!, on: weekday,
+                    at: hour.flatMap { LocalTime(hour: $0, minute: minute) })
+            }
+            let monday = today.adding(days: 1 - today.weekday.rawValue) ?? today
+            let draft = PlanDraft(
+                name: "Base Block", startDay: monday,
+                endDay: monday.adding(days: 27) ?? monday, weekStart: .monday,
+                slots: [
+                    workout(zone2Run.title, .monday, 7),
+                    workout(fullBody.title, .monday, 18, 30),
+                    .rest(on: .tuesday),
+                    workout(intervals.title, .thursday, 18),
+                    workout(enduranceRide.title, .saturday, nil),
+                ])
+            try TrainingPlan.save(draft, to: nil, today: monday, now: now, in: context)
+
+            let key = today.dayKey
+            let todays = try context.fetch(
+                FetchDescriptor<ScheduledWorkout>(predicate: #Predicate { $0.dayKey == key })
+            ).filter { $0.kind == .workout }.sorted { $0.dayOrderKey < $1.dayOrderKey }
+            if let first = todays.first,
+                case .started(let session) = try WorkoutSession.start(
+                    first, at: now, in: .autoupdatingCurrent, context: context)
+            {
+                try session.finish(at: now, in: context)
             }
         }
 

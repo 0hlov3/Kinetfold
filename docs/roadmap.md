@@ -102,10 +102,9 @@ Starts after Phase 4 has been reviewed.
 Known gaps in what already exists. Fix them in whichever phase touches the area, or when
 they start to matter.
 
-- **Today does not refresh across midnight.** `TodayView` updates its date when the app
-  becomes active again, but not while it stays in the foreground past midnight.
-- **The first weekday comes from the system locale.** The training week starts on Monday
-  or Sunday depending on the region. A user setting may be needed once plans exist.
+- **The first weekday comes from the system locale.** New plans will default to the
+  region's week start; each plan stores its own, so existing plans never shift. A user
+  setting for the calendar's display may still be needed.
 - **VoiceOver has not been verified manually.** The app uses standard controls, custom
   accessibility labels for steps and exercises, and VoiceOver actions for reordering,
   and was checked at the largest Dynamic Type size in screenshots. Nobody has navigated
