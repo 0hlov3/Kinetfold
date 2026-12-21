@@ -13,6 +13,9 @@ final class AppShellUITests: XCTestCase {
         let app = XCUIApplication()
         // Run in English so the test can find elements by their visible labels.
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        // Use a throwaway in-memory store instead of the simulator's app data
+        // (`StoreLocation.inMemoryArgument`; UI tests cannot import the app module).
+        app.launchArguments += ["-KinetfoldInMemoryStore"]
         app.launch()
 
         for title in ["Plans", "Workouts", "History", "Today"] {

@@ -10,12 +10,23 @@ Phases are ordered by dependency, not by date. Each phase ends with a working, t
 - Unit and UI smoke tests, formatting, Makefile, GitHub Actions CI
 - Documentation
 
-## Phase 2: Domain model and persistence
+## Phase 2: Domain model and persistence ✅
 
-- SwiftData schema for activities, workout templates, and their parts (phases, intervals,
-  exercises, sets), designed to be CloudKit-compatible
-- `VersionedSchema` from the first release
-- In-memory containers for previews and tests
+The data model and its rules for every later phase, without UI
+(see [domain-model.md](domain-model.md)):
+
+- SwiftData schema (`SchemaV1`, migration plan) for templates, plans, plan entries,
+  scheduled workouts, and sessions, CloudKit-compatible, CloudKit disabled
+- Workout content as versioned JSON value types: endurance steps and repeat blocks,
+  strength exercises, general workouts; validation and canonical units
+- Scheduling: weekly and multi-week patterns, rest days, idempotent reconciliation,
+  rescheduling, customizing, skipping, cancelling
+- Snapshots: scheduled workouts copy their template; template changes apply to future
+  occurrences only on request; sessions freeze their workout
+- Session lifecycle and strength log: any order, defer, skip, per-set records, resume
+  after restart
+- In-memory stores for tests; an error screen instead of a crash when the store cannot
+  be opened
 
 ## Phase 3: Workout templates
 
@@ -25,13 +36,17 @@ Phases are ordered by dependency, not by date. Each phase ends with a working, t
 
 ## Phase 4: Training plans and scheduling
 
-- Weekly and multi-week plans, several workouts per day, rest days
+- UI for weekly and multi-week plans, several workouts per day, rest days, rescheduling,
+  and "update template only" versus "also update future workouts"
 - The Today view shows the scheduled workouts
+- Reconcile plans when the app becomes active on a new day
 
 ## Phase 5: Doing a workout
 
-- Track a workout as you do it
+- Track a workout as you do it, resuming it after the app restarts
 - Strength: complete exercises in any order, skip an exercise and come back to it later
+- Endurance: step-by-step progress in the session log (new format version), so endurance
+  workouts can be resumed too
 - Record completed workouts in History
 
 ## Phase 6: History and progress
@@ -54,6 +69,21 @@ they start to matter.
   app has only run on iOS 27.3 (locally) and iOS 27.2 (CI). Install an iOS 26 simulator
   runtime and run the tests on it.
 - **No final app icon.** The asset catalog has an empty `AppIcon` slot.
+- **No preview data yet.** Previews will need an in-memory container with sample data;
+  add it with the first view that queries the store (Phase 3).
+- **Endurance sessions are not resumable at the step level.** Only summary values are
+  recorded until Phase 5 adds step progress.
+- **Unreadable store has no recovery path.** The app shows an error and leaves the file
+  alone; there is no repair or export yet.
+- **No heart rate zone profiles.** Targets store zone numbers; per-activity profiles, and
+  storing the resolved values with each session, come with workout execution.
+
+## Before the first production release
+
+- **Correcting a finished workout.** Session logs are frozen once a session ends. Add an
+  explicit correction of the recorded values (repetitions, weights, exercise states,
+  summary). A correction changes only the log, never the session's frozen workout
+  snapshot, and keeps the corrected session recognizable as corrected.
 
 ## Later
 
