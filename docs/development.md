@@ -29,6 +29,7 @@ commit that change.
 | Command | What it does |
 | --- | --- |
 | `make build` | Build the app for the simulator |
+| `make release-build` | Build the Release configuration for devices, unsigned |
 | `make test` | Run the unit tests (`KinetfoldTests`) |
 | `make ui-test` | Run the UI tests (`KinetfoldUITests`) |
 | `make test-all` | Run both |
@@ -43,6 +44,13 @@ By default, the commands use an iPhone on the newest installed iOS runtime
 ```sh
 make test DESTINATION='platform=iOS Simulator,name=iPhone 17,OS=27.3'
 ```
+
+`make release-build` compiles the Release configuration for any iOS device
+(`generic/platform=iOS`) with `CODE_SIGNING_ALLOWED=NO`, in its own derived data
+(`build/ReleaseData`). It needs no simulator, signing certificate, or Apple account, and
+catches code that only compiles in Debug, such as a preview that uses the Debug-only
+sample data. Wrap such previews in `#if DEBUG`. Run it before a pull request; it does not
+replace archiving and validating a signed build for TestFlight.
 
 Build products and test results go to `build/` (git-ignored), not to Xcode's global
 DerivedData. Result bundles are in `build/Results/*.xcresult`; open them in Xcode, or
@@ -104,9 +112,9 @@ All commands use the shared `Kinetfold` scheme
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push to `main` and on every pull request:
-toolchain info, simulator selection, `make lint`, `make build`, `make test`, and
-`make ui-test`. It boots the simulator during the build and waits for it to finish
-booting before the tests run, because a cold simulator can make the UI test's app
+toolchain info, simulator selection, `make lint`, `make build`, `make release-build`,
+`make test`, and `make ui-test`. It boots the simulator during the two builds and waits
+for it to finish booting before the tests run, because a cold simulator can make the UI test's app
 launch time out. If tests fail,
 it uploads the result bundles as an artifact.
 

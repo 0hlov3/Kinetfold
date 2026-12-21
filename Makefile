@@ -21,13 +21,27 @@ XCODEBUILD = $(if $(strip $(DESTINATION)),,$(error No simulator destination foun
 	-derivedDataPath $(DERIVED) \
 	-quiet
 
-.PHONY: help build test ui-test test-all format lint destination clean
+.PHONY: help build release-build test ui-test test-all format lint destination clean
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
 build: ## Build the app for the simulator
 	$(XCODEBUILD) build
+
+# Release configuration for any iOS device, without signing: needs no simulator, no
+# certificates, and no Apple account. Catches code that only compiles in Debug (for
+# example previews that use the Debug-only sample data). Separate derived data, so it
+# does not invalidate the Debug build.
+release-build: ## Build the Release configuration for devices, unsigned
+	xcodebuild \
+		-project $(PROJECT) \
+		-scheme $(SCHEME) \
+		-configuration Release \
+		-destination 'generic/platform=iOS' \
+		-derivedDataPath $(BUILD_DIR)/ReleaseData \
+		-quiet \
+		build CODE_SIGNING_ALLOWED=NO
 
 test: ## Run the unit tests (Swift Testing)
 	@rm -rf $(RESULTS)/UnitTests.xcresult

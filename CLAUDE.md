@@ -20,19 +20,20 @@ when that helps. Prefer idiomatic Swift over patterns from other languages.
 ## Commands
 
 ```sh
-make build     # build for the simulator
-make test      # unit tests (Swift Testing)
-make ui-test   # UI tests (XCTest)
-make format    # swift format, in place
-make lint      # formatting check, as in CI
+make build          # build for the simulator
+make release-build  # unsigned Release build for devices (no simulator)
+make test           # unit tests (Swift Testing)
+make ui-test        # UI tests (XCTest)
+make format         # swift format, in place
+make lint           # formatting check, as in CI
 ```
 
 Override the simulator with `DESTINATION='platform=iOS Simulator,name=…,OS=…'`. If
 `xcodebuild` reports that the developer directory is a Command Line Tools instance, the
 user must run `sudo xcode-select -s /Applications/Xcode.app`.
 
-Before reporting work as done, run `make lint build test` (and `make ui-test` for UI
-changes). Read results from `build/Results/*.xcresult` with
+Before reporting work as done, run `make lint build release-build test` (and
+`make ui-test` for UI changes). Read results from `build/Results/*.xcresult` with
 `xcrun xcresulttool get test-results summary --path <bundle>`.
 
 ## Rules
