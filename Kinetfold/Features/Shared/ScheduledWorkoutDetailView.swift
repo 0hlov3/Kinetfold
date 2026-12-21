@@ -63,12 +63,15 @@ private struct ScheduledWorkoutDetailContent: View {
                         }
                     }
                 }
-                LabeledContent("Plan") {
-                    if let plan = occurrence.plan {
-                        Text(verbatim: plan.name)
-                    } else {
-                        Text("Added by hand")
+                if let plan = occurrence.plan {
+                    // Opens the plan, where the pattern is edited, as opposed to this day.
+                    NavigationLink(value: PlanRoute.plan(plan.id)) {
+                        LabeledContent("Plan") { Text(verbatim: plan.name) }
                     }
+                    .accessibilityHint(Text("Opens the training plan"))
+                    .accessibilityIdentifier("occurrence-plan")
+                } else {
+                    LabeledContent("Plan") { Text("Added by hand") }
                 }
             } footer: {
                 notes

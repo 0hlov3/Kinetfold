@@ -191,6 +191,86 @@
         }
       }
     },
+    "%lld removed" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entfernt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entfernt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld scheduled" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scheduled"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scheduled"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld geplant"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld geplant"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld sets of %lld repetitions" : {
       "localizations" : {
         "en" : {
@@ -291,6 +371,86 @@
         }
       }
     },
+    "%lld updated" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld updated"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld updated"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aktualisiert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aktualisiert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld weeks. Workouts before today are not changed." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week. Workouts before today are not changed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks. Workouts before today are not changed."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Woche. Workouts vor heute werden nicht geändert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wochen. Workouts vor heute werden nicht geändert."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld workouts planned" : {
       "localizations" : {
         "en" : {
@@ -341,6 +501,26 @@
         }
       }
     },
+    "%lld × “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × „%@“"
+          }
+        }
+      }
+    },
+    "%lld-Week Cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-Wochen-Zyklus"
+          }
+        }
+      }
+    },
     "%lld–%lld W" : {
       "localizations" : {
         "de" : {
@@ -367,6 +547,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Block kann 1- bis 100-mal wiederholt werden."
+          }
+        }
+      }
+    },
+    "A chosen workout can’t be read. Choose another one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein gewähltes Workout kann nicht gelesen werden. Wähle ein anderes."
+          }
+        }
+      }
+    },
+    "A plan can last at most two years." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Plan kann höchstens zwei Jahre dauern."
+          }
+        }
+      }
+    },
+    "A plan repeats a cycle of 1 to 52 weeks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Plan wiederholt einen Zyklus von 1 bis 52 Wochen."
           }
         }
       }
@@ -401,6 +611,16 @@
         }
       }
     },
+    "A training plan schedules workouts that repeat every week or in a cycle of weeks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Trainingsplan plant Workouts, die sich jede Woche oder in einem Zyklus von Wochen wiederholen."
+          }
+        }
+      }
+    },
     "A value is not a valid number." : {
       "localizations" : {
         "de" : {
@@ -417,6 +637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Wert ist zu groß."
+          }
+        }
+      }
+    },
+    "A workout in the plan no longer exists. Choose another one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Workout im Plan existiert nicht mehr. Wähle ein anderes."
           }
         }
       }
@@ -531,12 +761,62 @@
         }
       }
     },
+    "Add to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu %@ hinzufügen"
+          }
+        }
+      }
+    },
     "Added by hand" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Von Hand hinzugefügt"
+          }
+        }
+      }
+    },
+    "All %lld of its scheduled workouts disappear from the calendar, past ones included. Workouts you recorded stay in your history. To keep the plan’s days, archive it instead." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its %lld scheduled workout disappears from the calendar, past ones included. Workouts you recorded stay in your history. To keep the plan’s days, archive it instead."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "All %lld of its scheduled workouts disappear from the calendar, past ones included. Workouts you recorded stay in your history. To keep the plan’s days, archive it instead."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sein %lld geplantes Workout verschwindet aus dem Kalender, auch vergangene. Aufgezeichnete Workouts bleiben in deinem Verlauf. Um die Tage des Plans zu behalten, archiviere ihn stattdessen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Alle %lld geplanten Workouts verschwinden aus dem Kalender, auch vergangene. Aufgezeichnete Workouts bleiben in deinem Verlauf. Um die Tage des Plans zu behalten, archiviere ihn stattdessen."
+                }
+              }
+            }
           }
         }
       }
@@ -561,6 +841,26 @@
         }
       }
     },
+    "Archive Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan archivieren"
+          }
+        }
+      }
+    },
+    "Archive Plan…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan archivieren …"
+          }
+        }
+      }
+    },
     "Archived" : {
       "localizations" : {
         "de" : {
@@ -577,6 +877,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archivierte Workouts bleiben für die Pläne verfügbar, die sie verwenden."
+          }
+        }
+      }
+    },
+    "Archiving keeps the plan’s past days in the calendar and stops scheduling." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Archivieren bleiben die vergangenen Tage des Plans im Kalender, und er plant nichts mehr."
+          }
+        }
+      }
+    },
+    "Before You Can Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Sichern"
           }
         }
       }
@@ -627,6 +947,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gestrichen"
+          }
+        }
+      }
+    },
+    "Can’t Be Read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht lesbar"
+          }
+        }
+      }
+    },
+    "Can’t Be Scheduled (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht planbar (%lld)"
           }
         }
       }
@@ -701,6 +1041,16 @@
         }
       }
     },
+    "Choose a workout for every workout entry." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle für jeden Workout-Eintrag ein Workout."
+          }
+        }
+      }
+    },
     "Completed" : {
       "localizations" : {
         "de" : {
@@ -737,6 +1087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auslaufen"
+          }
+        }
+      }
+    },
+    "Could Not Change the Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan konnte nicht geändert werden"
           }
         }
       }
@@ -781,6 +1141,16 @@
         }
       }
     },
+    "Current" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuell"
+          }
+        }
+      }
+    },
     "Custom Activity" : {
       "localizations" : {
         "de" : {
@@ -817,6 +1187,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Delete Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan löschen"
+          }
+        }
+      }
+    },
+    "Delete Plan…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan löschen …"
           }
         }
       }
@@ -941,6 +1331,16 @@
         }
       }
     },
+    "Edit Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan bearbeiten"
+          }
+        }
+      }
+    },
     "Edit Step" : {
       "localizations" : {
         "de" : {
@@ -981,12 +1381,62 @@
         }
       }
     },
+    "End" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        }
+      }
+    },
+    "End Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan beenden"
+          }
+        }
+      }
+    },
+    "End Plan…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan beenden …"
+          }
+        }
+      }
+    },
+    "End a plan to stop it early; afterwards you can archive it. Archiving keeps its past days in the calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beende einen Plan, um ihn vorzeitig zu stoppen; danach kannst du ihn archivieren. Beim Archivieren bleiben seine vergangenen Tage im Kalender."
+          }
+        }
+      }
+    },
     "End the plan before you archive it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beende den Plan, bevor du ihn archivierst."
+          }
+        }
+      }
+    },
+    "Ended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beendet"
           }
         }
       }
@@ -1061,6 +1511,26 @@
         }
       }
     },
+    "Every Week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche"
+          }
+        }
+      }
+    },
+    "Every occurrence of this entry gets a copy of the workout. Days you changed by hand keep their changes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Termin dieses Eintrags erhält eine Kopie des Workouts. Tage, die du von Hand geändert hast, behalten ihre Änderungen."
+          }
+        }
+      }
+    },
     "Every step runs in every repetition, including after the last one. To skip a recovery after the last interval, move that interval out of the block." : {
       "localizations" : {
         "de" : {
@@ -1111,6 +1581,16 @@
         }
       }
     },
+    "First Day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erster Tag"
+          }
+        }
+      }
+    },
     "Fix Before Continuing" : {
       "localizations" : {
         "de" : {
@@ -1157,6 +1637,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Von"
+          }
+        }
+      }
+    },
+    "From Today On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab heute"
+          }
+        }
+      }
+    },
+    "Give the plan a name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib dem Plan einen Namen."
           }
         }
       }
@@ -1287,6 +1787,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kinetfold hat nichts verändert oder gelöscht. Starte die App neu, gib Speicherplatz frei oder installiere die neueste Version und versuche es dann erneut."
+          }
+        }
+      }
+    },
+    "Last Day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Tag"
           }
         }
       }
@@ -1451,6 +1961,16 @@
         }
       }
     },
+    "New Training Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Trainingsplan"
+          }
+        }
+      }
+    },
     "New Workout" : {
       "localizations" : {
         "de" : {
@@ -1507,6 +2027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kein Trainingsverlauf"
+          }
+        }
+      }
+    },
+    "No Training Plans" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Trainingspläne"
           }
         }
       }
@@ -1601,6 +2131,46 @@
         }
       }
     },
+    "Nothing scheduled in the next %lld weeks." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing scheduled in the next week."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing scheduled in the next %lld weeks."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In der nächsten Woche ist nichts geplant."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In den nächsten %lld Wochen ist nichts geplant."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "de" : {
@@ -1671,6 +2241,16 @@
         }
       }
     },
+    "Opens the training plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet den Trainingsplan"
+          }
+        }
+      }
+    },
     "Pace" : {
       "localizations" : {
         "de" : {
@@ -1701,6 +2281,26 @@
         }
       }
     },
+    "Past days, recorded workouts, and days you changed by hand stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergangene Tage, aufgezeichnete Workouts und von Hand geänderte Tage bleiben, wie sie sind."
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
+          }
+        }
+      }
+    },
     "Phase" : {
       "localizations" : {
         "de" : {
@@ -1727,6 +2327,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plane 1 bis 50 Sätze."
+          }
+        }
+      }
+    },
+    "Plan Not Found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan nicht gefunden"
+          }
+        }
+      }
+    },
+    "Plan Updated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan aktualisiert"
           }
         }
       }
@@ -1791,6 +2411,26 @@
         }
       }
     },
+    "Preview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau"
+          }
+        }
+      }
+    },
+    "Preview Schedule" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau anzeigen"
+          }
+        }
+      }
+    },
     "Previous Week" : {
       "localizations" : {
         "de" : {
@@ -1807,6 +2447,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erholung"
+          }
+        }
+      }
+    },
+    "Remove from Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Plan entfernen"
           }
         }
       }
@@ -1921,6 +2571,36 @@
         }
       }
     },
+    "Repeats" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholung"
+          }
+        }
+      }
+    },
+    "Repeats a %lld-week cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholt einen %lld-Wochen-Zyklus"
+          }
+        }
+      }
+    },
+    "Repeats every week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholt sich jede Woche"
+          }
+        }
+      }
+    },
     "Repetitions" : {
       "localizations" : {
         "de" : {
@@ -2031,12 +2711,32 @@
         }
       }
     },
+    "Restore Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan wiederherstellen"
+          }
+        }
+      }
+    },
     "Restore the plan before you end it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stelle den Plan wieder her, bevor du ihn beendest."
+          }
+        }
+      }
+    },
+    "Restoring schedules the plan’s workouts again from today on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Wiederherstellen werden die Workouts des Plans ab heute wieder geplant."
           }
         }
       }
@@ -2107,6 +2807,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sekunden müssen zwischen 0 und 59 liegen."
+          }
+        }
+      }
+    },
+    "See which workouts saving adds, changes, or removes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh, welche Workouts beim Sichern hinzukommen, sich ändern oder entfernt werden."
           }
         }
       }
@@ -2191,12 +2901,42 @@
         }
       }
     },
+    "Some Workouts Aren’t Scheduled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Workouts sind nicht geplant"
+          }
+        }
+      }
+    },
     "Some values need to be fixed." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einige Werte müssen korrigiert werden."
+          }
+        }
+      }
+    },
+    "Some workouts can’t be scheduled because their workout can’t be read. The plan shows which ones." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Workouts können nicht geplant werden, weil ihr Workout nicht gelesen werden kann. Der Plan zeigt, welche."
+          }
+        }
+      }
+    },
+    "Sort Day by Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag nach Uhrzeit sortieren"
           }
         }
       }
@@ -2217,6 +2957,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        }
+      }
+    },
+    "Stay Scheduled (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleiben geplant (%lld)"
           }
         }
       }
@@ -2291,6 +3041,16 @@
         }
       }
     },
+    "The last day is before the first day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Tag liegt vor dem ersten Tag."
+          }
+        }
+      }
+    },
     "The order is a suggestion. Exercises can be done in any order." : {
       "localizations" : {
         "de" : {
@@ -2311,12 +3071,92 @@
         }
       }
     },
+    "The plan is saved, but %lld workouts can’t be scheduled because their workout can’t be read. The plan shows which ones." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The plan is saved, but %lld workout can’t be scheduled because its workout can’t be read. The plan shows which one."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The plan is saved, but %lld workouts can’t be scheduled because their workout can’t be read. The plan shows which ones."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Plan ist gesichert, aber %lld Workout kann nicht geplant werden, weil es nicht gelesen werden kann. Der Plan zeigt, welches."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Plan ist gesichert, aber %lld Workouts können nicht geplant werden, weil ihr Workout nicht gelesen werden kann. Der Plan zeigt, welche."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "The planned duration of this workout will be removed." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die geplante Dauer dieses Workouts wird entfernt."
+          }
+        }
+      }
+    },
+    "The plan’s workouts after this day are removed, unless you changed them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Workouts des Plans nach diesem Tag werden entfernt, außer du hast sie geändert."
+          }
+        }
+      }
+    },
+    "The preview isn’t available. Saving still checks the plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Vorschau ist nicht verfügbar. Beim Sichern wird der Plan trotzdem geprüft."
+          }
+        }
+      }
+    },
+    "The same week repeats until the last day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieselbe Woche wiederholt sich bis zum letzten Tag."
+          }
+        }
+      }
+    },
+    "The schedule doesn’t change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kalender ändert sich nicht."
           }
         }
       }
@@ -2381,6 +3221,16 @@
         }
       }
     },
+    "These workouts can’t be read by this version of Kinetfold, so they are not scheduled. Nothing already scheduled is changed. They are scheduled once the workout can be read again, or choose another workout in the plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Workouts kann diese Version von Kinetfold nicht lesen, daher werden sie nicht geplant. Bereits Geplantes bleibt unverändert. Sie werden geplant, sobald das Workout wieder lesbar ist, oder wähle im Plan ein anderes Workout."
+          }
+        }
+      }
+    },
     "This entry was saved by a newer version of Kinetfold and cannot be changed. Kinetfold has not changed it." : {
       "localizations" : {
         "de" : {
@@ -2397,6 +3247,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das ist ein Ruhetag, kein Workout."
+          }
+        }
+      }
+    },
+    "This plan can’t be changed this way today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Plan kann heute nicht so geändert werden."
+          }
+        }
+      }
+    },
+    "This plan was deleted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Plan wurde gelöscht."
+          }
+        }
+      }
+    },
+    "This plan was saved by a newer version of Kinetfold. Its scheduled workouts are kept, but the plan can’t be edited." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Plan wurde von einer neueren Version von Kinetfold gesichert. Seine geplanten Workouts bleiben erhalten, aber der Plan kann nicht bearbeitet werden."
           }
         }
       }
@@ -2581,6 +3461,16 @@
         }
       }
     },
+    "Training Plans" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingspläne"
+          }
+        }
+      }
+    },
     "Try Again" : {
       "localizations" : {
         "de" : {
@@ -2651,6 +3541,16 @@
         }
       }
     },
+    "Upcoming" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevorstehend"
+          }
+        }
+      }
+    },
     "Values cannot be negative." : {
       "localizations" : {
         "de" : {
@@ -2711,6 +3611,36 @@
         }
       }
     },
+    "Week %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche %lld"
+          }
+        }
+      }
+    },
+    "Weeks 1 to %lld repeat in turn, starting with week 1 in the first week. The week start belongs to the plan and does not change with your region." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wochen 1 bis %lld wiederholen sich abwechselnd, beginnend mit Woche 1 in der ersten Woche. Der Wochenbeginn gehört zum Plan und ändert sich nicht mit deiner Region."
+          }
+        }
+      }
+    },
+    "Weeks Start On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochen beginnen am"
+          }
+        }
+      }
+    },
     "Weight" : {
       "localizations" : {
         "de" : {
@@ -2761,6 +3691,16 @@
         }
       }
     },
+    "Workouts already scheduled from it keep their copy. Edit the plan to choose another workout, or update Kinetfold." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits daraus geplante Workouts behalten ihre Kopie. Bearbeite den Plan, um ein anderes Workout zu wählen, oder aktualisiere Kinetfold."
+          }
+        }
+      }
+    },
     "Workouts you archive appear here." : {
       "localizations" : {
         "de" : {
@@ -2787,6 +3727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du hast dieses Workout gestrichen. Es bleibt in deinen Aufzeichnungen."
+          }
+        }
+      }
+    },
+    "You changed these workouts by hand, so the plan leaves them as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diese Workouts von Hand geändert, daher lässt der Plan sie, wie sie sind."
           }
         }
       }
@@ -2907,6 +3857,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "s"
+          }
+        }
+      }
+    },
+    "“%@” can’t be read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ kann nicht gelesen werden"
           }
         }
       }

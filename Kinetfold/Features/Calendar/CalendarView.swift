@@ -61,6 +61,12 @@ struct CalendarView: View {
             }
             .navigationTitle("Calendar")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink(value: PlanRoute.list) {
+                        Label("Training Plans", systemImage: "list.bullet.rectangle")
+                    }
+                    .accessibilityIdentifier("training-plans")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Today", action: showToday)
                         .disabled(isShowingToday)
@@ -74,6 +80,7 @@ struct CalendarView: View {
             switch sheet {
             case .workout(let day): ScheduleSheet(kind: .workout, day: day)
             case .rest(let day): ScheduleSheet(kind: .rest, day: day)
+            case .plan: PlanEditor(plan: nil, today: today)
             }
         }
     }
@@ -139,6 +146,9 @@ struct CalendarView: View {
                 .accessibilityIdentifier("schedule-workout")
             Button("Add Rest Day", systemImage: "moon.zzz") { sheet = .rest(focusedDay) }
                 .accessibilityIdentifier("add-rest-day")
+            Divider()
+            Button("New Training Plan", systemImage: "calendar.badge.plus") { sheet = .plan }
+                .accessibilityIdentifier("new-plan-from-calendar")
         } label: {
             Label("Add", systemImage: "plus")
         }
@@ -193,11 +203,13 @@ struct CalendarView: View {
 private enum CalendarSheet: Identifiable {
     case workout(LocalDate)
     case rest(LocalDate)
+    case plan
 
     var id: String {
         switch self {
         case .workout(let day): "workout-\(day)"
         case .rest(let day): "rest-\(day)"
+        case .plan: "plan"
         }
     }
 }

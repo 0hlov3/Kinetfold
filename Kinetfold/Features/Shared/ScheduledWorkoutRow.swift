@@ -8,13 +8,14 @@ enum ScheduleRoute: Hashable {
 }
 
 extension View {
-    /// The screens a list of scheduled workouts can push.
+    /// The screens a list of scheduled workouts can push, including a workout's plan.
     func scheduleDestinations() -> some View {
         navigationDestination(for: ScheduleRoute.self) { route in
             switch route {
             case .occurrence(let id): ScheduledWorkoutDetailView(occurrenceID: id)
             }
         }
+        .planDestinations()
     }
 }
 
