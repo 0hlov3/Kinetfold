@@ -46,6 +46,7 @@ struct NumberField: View {
                         .keyboardType(keyboard)
                         .multilineTextAlignment(.trailing)
                         .focused(focus, equals: .number(tag))
+                        .accessibilityIdentifier("field-\(tag)")
                         .accessibilityLabel(title)
                         .accessibilityValue(text.isEmpty ? Text("Empty") : Text(verbatim: text))
                         .accessibilityHint(Text(unit))
@@ -95,6 +96,7 @@ struct DurationField: View {
         HStack(spacing: 4) {
             TextField("Minutes", text: $value.minutes, prompt: Text(verbatim: "0"))
                 .focused(focus, equals: .minutes(tag))
+                .accessibilityIdentifier("minutes-\(tag)")
                 .accessibilityLabel(Text("\(Text(title)), minutes"))
                 .accessibilityValue(
                     value.minutes.isEmpty ? Text("Empty") : Text(verbatim: value.minutes)
@@ -103,6 +105,7 @@ struct DurationField: View {
             Text("min").foregroundStyle(.secondary).accessibilityHidden(true)
             TextField("Seconds", text: $value.seconds, prompt: Text(verbatim: "00"))
                 .focused(focus, equals: .seconds(tag))
+                .accessibilityIdentifier("seconds-\(tag)")
                 .accessibilityLabel(Text("\(Text(title)), seconds"))
                 .accessibilityValue(
                     value.seconds.isEmpty ? Text("Empty") : Text(verbatim: value.seconds)

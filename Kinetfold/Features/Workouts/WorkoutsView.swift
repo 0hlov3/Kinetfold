@@ -176,6 +176,7 @@ struct WorkoutsView: View {
                         Image(systemName: activity.systemImage)
                     }
                 }
+                .accessibilityIdentifier("new-\(activity.rawValue)")
             }
         } label: {
             Label("New Workout", systemImage: "plus")

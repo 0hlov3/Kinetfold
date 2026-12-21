@@ -24,6 +24,7 @@ struct WorkoutEditor: View {
     @State private var confirmsDiscard = false
     @State private var pendingContentKind: ContentKind?
     @State private var saveError: SaveError?
+    @State private var exerciseRequest: ExerciseEditRequest?
     @FocusState private var focus: EditorFocus?
 
     @Environment(\.dismiss) private var dismiss
@@ -91,6 +92,11 @@ struct WorkoutEditor: View {
             }
             .keyboardDoneButton($focus)
             .interactiveDismissDisabled(hasChanges)
+            .sheet(item: $exerciseRequest) { request in
+                ExerciseEditor(form: request.form, isNew: request.isNew) { exercise in
+                    strengthWorkout.wrappedValue.upsertExercise(exercise)
+                }
+            }
             .alert(
                 "Could Not Save", isPresented: .present($saveError),
                 presenting: saveError
@@ -162,7 +168,13 @@ struct WorkoutEditor: View {
             }
         } footer: {
             if draft.activity == .custom {
-                Text("For example, a class, a sport, or mobility training.")
+                if draft.content.kind == .strength {
+                    Text(
+                        "For example, a class, a sport, or mobility training. A planned duration is only available for unstructured content."
+                    )
+                } else {
+                    Text("For example, a class, a sport, or mobility training.")
+                }
             }
         }
     }
@@ -174,10 +186,9 @@ struct WorkoutEditor: View {
             Section("Steps") {
                 Text(EnduranceSummary(workout).compactText)
             }
-        case .strength(let workout):
-            Section("Exercises") {
-                Text(StrengthSummary(workout).text)
-            }
+        case .strength:
+            StrengthSection(
+                workout: strengthWorkout, problemIDs: problemIDs, editing: $exerciseRequest)
         case .general:
             generalSection
         }
@@ -186,6 +197,7 @@ struct WorkoutEditor: View {
     private var generalSection: some View {
         Section {
             Toggle("Planned Duration", isOn: $draft.hasPlannedDuration.animation())
+                .accessibilityIdentifier("toggle-planned-duration")
             if draft.hasPlannedDuration {
                 DurationField(
                     title: "Duration", value: $draft.plannedDuration,
@@ -204,6 +216,27 @@ struct WorkoutEditor: View {
     }
 
     // MARK: Helpers
+
+    /// The IDs of the steps, repeat blocks, and exercises that have a problem.
+    private var problemIDs: Set<UUID> { Set(issues.compactMap(\.elementID)) }
+
+    /// The draft's strength content. `WorkoutContent.strength` ignores `nil`, so this
+    /// binding can only change the exercises, never the kind of content.
+    private var strengthWorkout: Binding<StrengthWorkout> {
+        Binding {
+            draft.content.strength ?? StrengthWorkout(exercises: [])
+        } set: {
+            draft.content.strength = $0
+        }
+    }
+
+    private var enduranceWorkout: Binding<EnduranceWorkout> {
+        Binding {
+            draft.content.endurance ?? EnduranceWorkout(blocks: [])
+        } set: {
+            draft.content.endurance = $0
+        }
+    }
 
     /// The content type of a custom activity. Switching asks first when it would discard
     /// something.
