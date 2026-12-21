@@ -38,10 +38,13 @@ final class WorkoutLibraryUITests: XCTestCase {
     @MainActor
     private func type(_ text: String, into element: XCUIElement, replacing: Bool = false) {
         XCTAssertTrue(element.waitForExistence(timeout: 5))
-        // On a slow machine a tap can arrive before the field accepts focus; try again.
+        // While the keyboard is up, a field just above it can lie under the keyboard's
+        // toolbar, which takes the tap (on taller iPhones). Dismiss the keyboard, as a
+        // person would, and tap again.
         for _ in 0..<3 {
             element.tap()
             if hasKeyboardFocus(element) { break }
+            dismissKeyboard(XCUIApplication())
         }
         if replacing, let value = element.value as? String, !value.isEmpty {
             // Number fields hold one "word": a double tap selects it, and typing
