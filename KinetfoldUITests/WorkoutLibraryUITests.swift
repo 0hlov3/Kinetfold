@@ -15,7 +15,7 @@ final class WorkoutLibraryUITests: XCTestCase {
         let app = XCUIApplication()
         let region = language == "de" ? "de_DE" : "en_US"
         app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", region]
-        app.launchArguments += ["-KinetfoldInMemoryStore"]
+        app.launchArguments += ["-KinetfoldInMemoryStore", "-KinetfoldDisableAnimations"]
         if sampleData { app.launchArguments += ["-KinetfoldSampleData"] }
         if let contentSize {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize]
@@ -38,13 +38,23 @@ final class WorkoutLibraryUITests: XCTestCase {
     @MainActor
     private func type(_ text: String, into element: XCUIElement, replacing: Bool = false) {
         XCTAssertTrue(element.waitForExistence(timeout: 5))
-        element.tap()
+        // On a slow machine a tap can arrive before the field accepts focus; try again.
+        for _ in 0..<3 {
+            element.tap()
+            if hasKeyboardFocus(element) { break }
+        }
         if replacing, let value = element.value as? String, !value.isEmpty {
             // Number fields hold one "word": a double tap selects it, and typing
             // replaces the selection.
             element.doubleTap()
         }
         element.typeText(text)
+    }
+
+    @MainActor
+    private func hasKeyboardFocus(_ element: XCUIElement) -> Bool {
+        // Not public API in XCUIElement, but the attribute is readable through KVC.
+        (element.value(forKey: "hasKeyboardFocus") as? Bool) ?? false
     }
 
     @MainActor
