@@ -15,6 +15,25 @@ struct KinetfoldApp: App {
     init() {
         let location = StoreLocation.forProcess()
         store = Result { try KinetfoldStore.makeContainer(at: location) }
+        #if DEBUG
+            // UI tests can ask for sample workouts. `shouldSeed` refuses anything but an
+            // in-memory store, so the user's data never receives them.
+            if case .success(let container) = store,
+                SampleWorkouts.shouldSeed(
+                    location: location, arguments: ProcessInfo.processInfo.arguments)
+            {
+                do {
+                    try SampleWorkouts.insert(into: container.mainContext)
+                } catch {
+                    assertionFailure("Could not insert sample workouts: \(error)")
+                }
+            }
+            // UI tests turn animations off. On slow CI machines, XCTest otherwise waits
+            // up to a minute for the app to become idle after each menu opens.
+            if ProcessInfo.processInfo.arguments.contains("-KinetfoldDisableAnimations") {
+                UIView.setAnimationsEnabled(false)
+            }
+        #endif
     }
 
     var body: some Scene {

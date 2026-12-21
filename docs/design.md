@@ -1,0 +1,140 @@
+# Design
+
+Kinetfold should look and behave like an app Apple could have shipped: native
+components, native navigation, and system styling. This document records the
+conventions the existing screens follow, so new screens (plans, Today, History) match
+them. It describes what is built, not a design system: there are no custom themes,
+tokens, or component libraries, and there should not be.
+
+## Principles
+
+- **Native first.** Use the standard SwiftUI component for the job before building
+  anything custom. A custom view needs a reason the standard one cannot meet.
+- **Content, not chrome.** Screens are lists of the user's data with system
+  backgrounds. No decorative images, gradients, cards, or custom backgrounds.
+- **Every state is designed.** Empty, no results, unreadable data, and errors each have
+  a deliberate presentation.
+
+## Components
+
+- **Screens are `List` or `Form`** in the default inset grouped style, divided into
+  `Section`s with short headers and, where they explain something, footers.
+- **Values are `LabeledContent`** rows: a label on the leading side and the value on the
+  trailing side. At accessibility text sizes the system stacks them.
+- **Rows with a title and details** put the title in `.body` and the details in
+  `.subheadline` with `.secondary` style, separated by " · ".
+- **Empty and no-result states use `ContentUnavailableView`**, with an SF Symbol, a
+  title, a short description, and, where it helps, an action.
+- **Destructive actions are confirmed** with `confirmationDialog`; errors appear in an
+  `alert` with text the user can act on.
+- **Validation problems appear in the form**, next to the field, in a `.footnote` with
+  `.red` style. Text that is not a valid number is reported as soon as it is typed; a
+  missing required value only after the user tries to save.
+
+## Navigation
+
+- Four tabs in a native `TabView`: Today, Plans, Workouts, History. Each tab has its own
+  `NavigationStack`.
+- **Push for viewing, sheet for editing.** Details are pushed onto the stack. Editors
+  are sheets with Cancel (`.cancellationAction`) and Save or Done
+  (`.confirmationAction`), and an inline title. Nested editors (a step, an exercise)
+  are sheets of their own; a repeat block, which holds steps, is pushed inside the
+  editor sheet.
+- Leaving an editor with unsaved changes asks whether to discard them; swiping the
+  sheet down is blocked while there are changes.
+- Secondary actions go into a `Menu` (`ellipsis`) in the toolbar, into
+  `swipeActions`, and into a `contextMenu`. A gesture is never the only way to do
+  something: each swipe or drag also exists as a menu item or a VoiceOver action.
+- Tab roots and detail screens use large titles; editors and screens inside them use
+  inline titles.
+
+## Liquid Glass
+
+The app takes Liquid Glass from the system and adds none of its own. The tab bar,
+navigation bars, toolbar buttons, menus, and sheets get the material automatically on
+iOS 26 and later. Do not apply `glassEffect` or custom materials to content, and do not
+put backgrounds behind lists that would fight with the glass. Content scrolls under
+the floating tab bar and can be scrolled fully above it (a UI test checks this on the
+workout detail screen).
+
+## Typography
+
+Only system text styles (`.body`, `.subheadline`, `.footnote`, `.headline`), never fixed
+point sizes, so every text follows Dynamic Type. Emphasis comes from the text style and
+the `.secondary` foreground style, not from custom weights or colors.
+
+## Color
+
+- **Semantic colors only**: `.primary`, `.secondary`, the system background of lists and
+  forms, `.red` for problems and destructive actions, `.orange` for warnings such as an
+  unreadable workout. They adapt to light mode, dark mode, and Increase Contrast.
+- **The accent color is the system default** (blue). It marks interactive elements:
+  buttons, links, the selected tab.
+- **Swipe actions** use `.blue` (Duplicate, Restore) and `.orange` (Archive), as Mail
+  does; red comes from the destructive role.
+
+### Activity colors
+
+Each activity has a color, defined once in
+`Kinetfold/Features/Shared/ActivityKind+Appearance.swift` together with its SF Symbol:
+
+| Activity | Color | Symbol |
+| --- | --- | --- |
+| Running | `Color.green` | `figure.run` |
+| Cycling | `Color.blue` | `figure.outdoor.cycle` |
+| Strength | `Color.orange` | `figure.strengthtraining.traditional` |
+| Custom activity | `Color.purple` | `figure.mixed.cardio` |
+
+- **Color never stands alone.** It tints the activity's icon, and the activity's name
+  is always shown as text next to it. Someone who cannot tell green from orange loses
+  nothing.
+- **Use it for activity indicators only**: the icon in a workout row now; later the
+  marker of a workout in the planner, on Today, and in History. Do not use it for
+  backgrounds, text, or buttons, and do not change the accent color.
+- **Presentation only.** `ActivityKind` in `Models/` knows nothing about SwiftUI, and
+  colors are never stored.
+- **Contrast.** The colors are adaptive system colors. In dark mode all four have at
+  least 4.6:1 against the row background. In light mode, green and orange are only
+  about 2.2:1 against white (blue and purple about 4:1). That is acceptable because the
+  icon only repeats what the text says; it is not acceptable for anything that carries
+  information on its own. With Increase Contrast, iOS uses darker variants.
+- A workout whose content cannot be read shows a `questionmark.circle` in `.secondary`.
+
+## SF Symbols
+
+Icons are SF Symbols, sized by the surrounding text style. Activities use the
+`figure.*` family above; the tab bar uses one symbol per tab (`AppTab.systemImage`).
+Symbols in buttons and menus always come with a text label; icon-only toolbar buttons
+have an accessibility label.
+
+## Light and dark appearance
+
+Every screen works in both without special cases, because only semantic and system
+colors are used. Check new screens in both (the screenshot test takes both, see
+[development](development.md)).
+
+## Dynamic Type and accessibility
+
+- Every screen must work at the largest accessibility size
+  (`AccessibilityXXXL`). Layouts adapt there instead of shrinking text:
+  - Library rows drop the activity icon, because the text names the activity.
+  - Editor text fields align leading instead of trailing.
+  - Duration fields stack minutes and seconds vertically.
+  - Segmented pickers become menus.
+- Long values in single-line fields may truncate there, as in system apps.
+- Every control has a VoiceOver label. Rows combine their texts into one element and
+  offer reordering and deletion as VoiceOver actions (`rowActions`).
+- Hit targets are standard controls or full-width rows.
+- Number fields use a numeric keyboard with a Done button to dismiss it.
+
+## Localization
+
+- English and German. Every user-facing string is in `Localizable.xcstrings` with a
+  German translation; counts use plural variations.
+- Numbers, durations, distances, weights, and paces are formatted for the user's locale
+  (`WorkoutFormat`), and numbers are typed with the locale's decimal separator. Units
+  are metric.
+- German text runs about a third longer. Keep labels short, prefer layouts that wrap,
+  and check German screens at large text sizes. Prefer the training terms German
+  athletes use over literal translations.
+- User content (workout and exercise names) is never translated.

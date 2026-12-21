@@ -87,6 +87,17 @@ All commands use the shared `Kinetfold` scheme
   does not keep its container alive, and using it afterwards crashes.
 - **Tests never touch the app's real store.** The app detects the test host and opens an
   in-memory store; UI tests pass `-KinetfoldInMemoryStore`.
+- **UI tests with data** pass `-KinetfoldSampleData` together with
+  `-KinetfoldInMemoryStore` (Debug builds only; ignored for any other store). Find
+  elements by accessibility identifier where a label is localized.
+- **Screenshots** for review: `ScreenshotTests` is skipped unless the test runner gets
+  `TEST_RUNNER_KINETFOLD_SCREENSHOTS=1`; `TEST_RUNNER_KINETFOLD_LANGUAGE=de`,
+  `TEST_RUNNER_KINETFOLD_APPEARANCE=dark`, and
+  `TEST_RUNNER_KINETFOLD_CONTENT_SIZE=UICTContentSizeCategoryAccessibilityXXXL` select
+  variants. Export the images with
+  `xcrun xcresulttool export attachments --path <bundle> --output-path <dir>`.
+  Reduced copies of representative screens are in `docs/screenshots/`; replace them
+  when a screen changes visibly.
 - **Stored JSON fixtures** in `PayloadCodingTests` are a compatibility contract. Add new
   fixtures when the format changes; never edit existing ones.
 

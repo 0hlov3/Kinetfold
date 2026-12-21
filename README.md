@@ -6,8 +6,9 @@ Kinetfold is an open-source, native iOS app for creating, scheduling, and tracki
 training plans. It is for athletes who combine endurance sports, strength training, and other
 activities without following a predefined coaching program.
 
-> **Status:** early development (Phase 1, project foundation). The app currently contains
-> only the navigation shell. See the [roadmap](docs/roadmap.md).
+> **Status:** early development (Phase 3, workout library). You can create, edit,
+> duplicate, and archive running, cycling, strength, and custom workouts. Plans and
+> workout tracking come next. See the [roadmap](docs/roadmap.md).
 
 ## Principles
 
@@ -49,6 +50,7 @@ See [docs/development.md](docs/development.md) for setup, commands, and conventi
 
 - [Architecture](docs/architecture.md): structure, patterns, and decisions
 - [Development](docs/development.md): toolchain, commands, testing, and CI
+- [Design](docs/design.md): visual conventions, colors, accessibility, and localization
 - [Roadmap](docs/roadmap.md): phases and planned features
 
 ## License
