@@ -130,6 +130,29 @@ Icons are SF Symbols, sized by the surrounding text style. Activities use the
 Symbols in buttons and menus always come with a text label; icon-only toolbar buttons
 have an accessibility label.
 
+## Branding
+
+The brand mark is a folded **K** in a blue-to-green gradient. It exists in exactly two
+places: the app icon and the repository's documentation. It is not part of the app's
+interface.
+
+- **App icon**: `Kinetfold/Resources/Assets.xcassets/AppIcon.appiconset`, a single
+  1024 × 1024 icon in three appearances, as iOS 18 and later expect:
+  - *Any* (`AppIcon.png`): the emblem on a dark navy background, opaque sRGB.
+  - *Dark* (`AppIcon-Dark.png`): the emblem alone on a transparent background; the
+    system draws the dark background.
+  - *Tinted* (`AppIcon-Tinted.png`): the same shape in grayscale; the system applies
+    the user's tint.
+
+  Do not round the corners or add a shadow: iOS applies its own mask. Replace all three
+  files together, at 1024 × 1024, and keep `Contents.json` as Xcode writes it.
+- **Logo**: `docs/branding/Kinetfold-Logo.svg` is the editable source;
+  `docs/branding/Kinetfold-Logo.png` is a 1024 × 1024 transparent rendering for places
+  that cannot show SVG. Use them in documentation only.
+- **The brand colors are not interface colors.** Screens keep the system accent color
+  and the activity colors above; the gradient never tints buttons, text, or
+  backgrounds, and there is no launch-screen logo or in-app wordmark.
+
 ## Light and dark appearance
 
 Every screen works in both without special cases, because only semantic and system

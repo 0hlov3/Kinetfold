@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">
+  <title>Kinetfold folded ribbon emblem</title>
+  <defs>
+    <linearGradient id="spine" x1="0.35" y1="0" x2="0.65" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#087ff1"/>
+      <stop offset=".62" stop-color="#087ff1"/>
+      <stop offset="1" stop-color="#0755ed"/>
+    </linearGradient>
+    <linearGradient id="lower" x1=".15" y1="0" x2=".8" y2=".8">
+      <stop offset="0" stop-color="#00718c"/>
+      <stop offset=".45" stop-color="#00b6c8"/>
+      <stop offset="1" stop-color="#00c9cf"/>
+    </linearGradient>
+    <linearGradient id="upper" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#00b8ed"/>
+      <stop offset=".65" stop-color="#08d9eb"/>
+      <stop offset=".86" stop-color="#39eebf"/>
+      <stop offset="1" stop-color="#a0fc56"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#spine)" d="M578 292 321 450 214 978 424 884Z"/>
+  <path fill="url(#lower)" d="M375 739 572 641 941 970 640 970Z"/>
+  <path fill="url(#upper)" d="M254 778 Q260 748 279 730 L827 329 Q842 318 863 318 H1029 L775 587 Q752 610 727 619Z"/>
+</svg>
