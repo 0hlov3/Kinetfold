@@ -33,17 +33,19 @@ final class WorkoutLibraryUITests: XCTestCase {
     @MainActor
     private func type(_ text: String, into element: XCUIElement, replacing: Bool = false) {
         XCTAssertTrue(element.waitForExistence(timeout: 5))
-        if replacing {
-            // Number fields are right-aligned: tapping their right edge puts the cursor
-            // after the text.
-            element.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        } else {
-            element.tap()
-        }
+        element.tap()
         if replacing, let value = element.value as? String, !value.isEmpty {
-            element.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count))
+            // Number fields hold one "word": a double tap selects it, and typing
+            // replaces the selection.
+            element.doubleTap()
         }
         element.typeText(text)
+    }
+
+    @MainActor
+    private func dismissKeyboard(_ app: XCUIApplication) {
+        let done = app.buttons["keyboard-done"]
+        if done.exists { done.tap() }
     }
 
     @MainActor
@@ -243,5 +245,92 @@ final class WorkoutLibraryUITests: XCTestCase {
         app.buttons["Delete Workout"].tap()
         XCTAssertTrue(copy.waitForNonExistence(timeout: 5))
         XCTAssertTrue(row.exists)
+    }
+
+    // MARK: Endurance
+
+    @MainActor
+    private func button(startingWith label: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+    }
+
+    @MainActor
+    func testCreateEnduranceWorkoutWithRepeatsAndReordering() {
+        let app = launch()
+        newWorkout("running", in: app)
+        type("Track Session", into: app.textFields["workout-name"])
+        dismissKeyboard(app)
+
+        // The starter step: 30 min in zone 2. Switching the goal back and forth keeps
+        // the duration; cancelling an unchanged step closes without asking.
+        let active = button(startingWith: "Active", in: app)
+        XCTAssertTrue(active.waitForExistence(timeout: 5))
+        active.tap()
+        app.buttons["Distance"].tap()
+        app.buttons["Time"].tap()
+        XCTAssertEqual(app.textFields["minutes-duration"].value as? String, "30")
+        app.buttons["cancel-step"].tap()
+        XCTAssertTrue(app.buttons["cancel-step"].waitForNonExistence(timeout: 5))
+
+        // A repeat block, 4 × (1 km, 2 min recovery) by default; make it 5.
+        app.buttons["add-step"].tap()
+        XCTAssertTrue(app.buttons["add-repeat"].waitForExistence(timeout: 5))
+        app.buttons["add-repeat"].tap()
+        let repeatRow = button(startingWith: "Repeat 4 times", in: app)
+        XCTAssertTrue(repeatRow.waitForExistence(timeout: 5))
+        repeatRow.tap()
+        app.steppers["repeat-count"].buttons.element(boundBy: 1).tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(button(startingWith: "Repeat 5 times", in: app).waitForExistence(timeout: 5))
+
+        // A warm-up, added last, moved to the top with the context menu actions.
+        app.buttons["add-step"].tap()
+        XCTAssertTrue(app.buttons["add-step-warmUp"].waitForExistence(timeout: 5))
+        app.buttons["add-step-warmUp"].tap()
+        app.buttons["done-step"].tap()
+        let warmUp = button(startingWith: "Warm-Up", in: app)
+        XCTAssertTrue(warmUp.waitForExistence(timeout: 5))
+        for _ in 0..<2 {
+            warmUp.press(forDuration: 1.2)
+            app.buttons["Move Up"].tap()
+        }
+        XCTAssertLessThan(warmUp.frame.minY, active.frame.minY)
+
+        // Edit the active step after the reorder: 25 minutes.
+        active.tap()
+        type("25", into: app.textFields["minutes-duration"], replacing: true)
+        app.buttons["done-step"].tap()
+        XCTAssertTrue(
+            button(startingWith: "Active, 25 minutes", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(button(startingWith: "Warm-Up, 10 minutes", in: app).exists)
+
+        app.buttons["save-workout"].tap()
+        app.staticTexts["Track Session"].tap()
+        // 10 + 25 + 5 × 2 min, 5 × 1 km: shown as parts, not as a total.
+        // A labeled value is one accessibility element: "Time-Based Steps, 45 min".
+        XCTAssertTrue(
+            cell(containing: "Time-Based Steps, 45 min", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(cell(containing: "Distance-Based Steps, 5 km", in: app).exists)
+        XCTAssertTrue(cell(containing: "Steps, 12", in: app).exists)
+        XCTAssertFalse(cell(containing: "Planned Duration", in: app).exists)
+    }
+
+    @MainActor
+    func testStepInputErrorsKeepTheSheetOpen() {
+        let app = launch()
+        newWorkout("cycling", in: app)
+        button(startingWith: "Active", in: app).tap()
+        app.buttons["step-target"].tap()
+        app.buttons["Power"].tap()
+        type("300", into: app.textFields["field-lowWatts"], replacing: true)
+        type("200", into: app.textFields["field-highWatts"], replacing: true)
+        app.buttons["done-step"].tap()
+        XCTAssertTrue(
+            app.staticTexts["The start of a range must not be above its end."]
+                .waitForExistence(timeout: 5))
+        app.buttons["cancel-step"].tap()
+        app.buttons["Discard Changes"].tap()
+        // The step is unchanged.
+        XCTAssertTrue(button(startingWith: "Active, 1 hour", in: app).waitForExistence(timeout: 5))
     }
 }

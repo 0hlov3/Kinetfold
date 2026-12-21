@@ -25,6 +25,7 @@ struct WorkoutEditor: View {
     @State private var pendingContentKind: ContentKind?
     @State private var saveError: SaveError?
     @State private var exerciseRequest: ExerciseEditRequest?
+    @State private var stepRequest: StepEditRequest?
     @FocusState private var focus: EditorFocus?
 
     @Environment(\.dismiss) private var dismiss
@@ -96,6 +97,21 @@ struct WorkoutEditor: View {
                 ExerciseEditor(form: request.form, isNew: request.isNew) { exercise in
                     strengthWorkout.wrappedValue.upsertExercise(exercise)
                 }
+            }
+            .sheet(item: $stepRequest) { request in
+                StepEditor(form: request.form, isNew: request.isNew, activity: draft.activity) {
+                    step in
+                    enduranceWorkout.wrappedValue.upsertStep(step, at: request.location)
+                }
+            }
+            // End text editing before a nested editor opens, so the keyboard does not
+            // come back for the name field when it closes.
+            .onChange(of: stepRequest?.id) { focus = nil }
+            .onChange(of: exerciseRequest?.id) { focus = nil }
+            .navigationDestination(for: RepeatBlockRoute.self) { route in
+                RepeatBlockEditor(
+                    blockID: route.id, workout: enduranceWorkout, activity: draft.activity,
+                    problemIDs: problemIDs, stepRequest: $stepRequest)
             }
             .alert(
                 "Could Not Save", isPresented: .present($saveError),
@@ -182,10 +198,10 @@ struct WorkoutEditor: View {
     @ViewBuilder
     private var contentSections: some View {
         switch draft.content {
-        case .endurance(let workout):
-            Section("Steps") {
-                Text(EnduranceSummary(workout).compactText)
-            }
+        case .endurance:
+            EnduranceSection(
+                workout: enduranceWorkout, activity: draft.activity, problemIDs: problemIDs,
+                stepRequest: $stepRequest)
         case .strength:
             StrengthSection(
                 workout: strengthWorkout, problemIDs: problemIDs, editing: $exerciseRequest)
