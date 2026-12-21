@@ -7,9 +7,20 @@ enum ScheduleRoute: Hashable {
     case occurrence(UUID)
 }
 
+extension View {
+    /// The screens a list of scheduled workouts can push.
+    func scheduleDestinations() -> some View {
+        navigationDestination(for: ScheduleRoute.self) { route in
+            switch route {
+            case .occurrence(let id): ScheduledWorkoutDetailView(occurrenceID: id)
+            }
+        }
+    }
+}
+
 /// A scheduled workout or rest day: its activity, title, time, summary, and status.
 ///
-/// Used by Today, and by the calendar later.
+/// Used by Today and the calendar.
 struct ScheduledWorkoutRow: View {
     let occurrence: ScheduledWorkout
     let today: LocalDate

@@ -7,7 +7,9 @@ import Foundation
 /// resets the user's saved selection.
 enum AppTab: String, CaseIterable, Identifiable {
     case today
-    case plans
+    /// The schedule, with the training plans one level down. It was called Plans until
+    /// Phase 4; the raw value stays, so a saved selection survives.
+    case calendar = "plans"
     case workouts
     case history
 
@@ -18,7 +20,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var title: LocalizedStringResource {
         switch self {
         case .today: "Today"
-        case .plans: "Plans"
+        case .calendar: "Calendar"
         case .workouts: "Workouts"
         case .history: "History"
         }
@@ -28,7 +30,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .today: "calendar.day.timeline.left"
-        case .plans: "list.bullet.rectangle"
+        case .calendar: "calendar"
         case .workouts: "figure.run"
         case .history: "chart.line.uptrend.xyaxis"
         }

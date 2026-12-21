@@ -1,6 +1,6 @@
 import XCTest
 
-/// Captures screenshots of the workout and Today screens for review. Skipped in normal test runs.
+/// Captures screenshots of the workout, Today, calendar, and plan screens for review. Skipped in normal test runs.
 ///
 /// Run it with environment variables for the test runner (xcodebuild passes variables
 /// prefixed with `TEST_RUNNER_` to it):
@@ -73,6 +73,25 @@ final class ScreenshotTests: XCTestCase {
             }
             app.terminate()
         }
+    }
+
+    /// The calendar on Monday 21 December 2026 with the sample schedule: the week, the
+    /// month, and a selected day.
+    @MainActor
+    func testCalendarScreens() {
+        let app = launchToday(at: "2026-12-21T10:00:00+01:00")
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.buttons["calendar-occurrence"].firstMatch.waitForExistence(timeout: 10))
+        capture("calendar-1-week")
+        app.swipeUp()
+        capture("calendar-2-week-scrolled")
+        app.swipeDown()
+        app.segmentedControls.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(
+            app.descendants(matching: .any)["month-calendar"].waitForExistence(timeout: 5))
+        capture("calendar-3-month")
+        app.swipeUp()
+        capture("calendar-4-month-day")
     }
 
     @MainActor

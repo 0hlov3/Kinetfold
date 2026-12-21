@@ -15,11 +15,7 @@ struct TodayView: View {
             TodaySchedule(day: today)
                 .navigationTitle("Today")
                 .navigationSubtitle(subtitle)
-                .navigationDestination(for: ScheduleRoute.self) { route in
-                    switch route {
-                    case .occurrence(let id): ScheduledWorkoutDetailView(occurrenceID: id)
-                    }
-                }
+                .scheduleDestinations()
         }
     }
 

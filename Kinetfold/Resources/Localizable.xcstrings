@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ · Today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Heute"
+          }
+        }
+      }
+    },
     "%@, minutes" : {
       "localizations" : {
         "de" : {
@@ -281,6 +291,46 @@
         }
       }
     },
+    "%lld workouts planned" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workout planned"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workouts planned"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Workout geplant"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Workouts geplant"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld × %lld" : {
       "localizations" : {
         "de" : {
@@ -327,6 +377,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Wiederholungsblock braucht mindestens einen Schritt."
+          }
+        }
+      }
+    },
+    "A rest day only marks the day. Workouts on it stay scheduled." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ruhetag markiert nur den Tag. Workouts an diesem Tag bleiben geplant."
           }
         }
       }
@@ -411,6 +471,16 @@
         }
       }
     },
+    "Add Rest Day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhetag hinzufügen"
+          }
+        }
+      }
+    },
     "Add Step" : {
       "localizations" : {
         "de" : {
@@ -491,6 +561,16 @@
         }
       }
     },
+    "Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
@@ -547,6 +627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Art des Inhalts ändern?"
+          }
+        }
+      }
+    },
+    "Choose a Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout auswählen"
           }
         }
       }
@@ -1101,6 +1191,16 @@
         }
       }
     },
+    "Month" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monat"
+          }
+        }
+      }
+    },
     "More" : {
       "localizations" : {
         "de" : {
@@ -1241,6 +1341,16 @@
         }
       }
     },
+    "Next Week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Woche"
+          }
+        }
+      }
+    },
     "Next: %@, %@" : {
       "localizations" : {
         "de" : {
@@ -1277,16 +1387,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kein Trainingsverlauf"
-          }
-        }
-      }
-    },
-    "No Training Plans" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Trainingspläne"
           }
         }
       }
@@ -1367,6 +1467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heute nichts geplant"
+          }
+        }
+      }
+    },
+    "Nothing planned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts geplant"
           }
         }
       }
@@ -1521,16 +1631,6 @@
         }
       }
     },
-    "Plans" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pläne"
-          }
-        }
-      }
-    },
     "Power" : {
       "localizations" : {
         "de" : {
@@ -1557,6 +1657,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leistungsziele gibt es nur beim Radfahren."
+          }
+        }
+      }
+    },
+    "Previous Week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige Woche"
           }
         }
       }
@@ -1771,6 +1881,16 @@
         }
       }
     },
+    "Schedule Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout planen"
+          }
+        }
+      }
+    },
     "Scheduled workouts and your history keep their own copy. If a plan still uses this workout, it is archived instead." : {
       "localizations" : {
         "de" : {
@@ -1841,6 +1961,16 @@
         }
       }
     },
+    "Show Cancelled Workouts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestrichene Workouts anzeigen"
+          }
+        }
+      }
+    },
     "Skipped" : {
       "localizations" : {
         "de" : {
@@ -1877,6 +2007,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einige Werte müssen korrigiert werden."
+          }
+        }
+      }
+    },
+    "Start Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startzeit"
           }
         }
       }
@@ -2071,6 +2211,16 @@
         }
       }
     },
+    "This workout is added to this day only, not to a training plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Workout wird nur für diesen Tag hinzugefügt, nicht zu einem Trainingsplan."
+          }
+        }
+      }
+    },
     "This workout was deleted." : {
       "localizations" : {
         "de" : {
@@ -2241,6 +2391,16 @@
         }
       }
     },
+    "View" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        }
+      }
+    },
     "W" : {
       "localizations" : {
         "de" : {
@@ -2261,12 +2421,12 @@
         }
       }
     },
-    "Weekly and multi-week training plans you create will appear here." : {
+    "Week" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wöchentliche und mehrwöchige Trainingspläne, die du erstellst, erscheinen hier."
+            "value" : "Woche"
           }
         }
       }
@@ -2277,6 +2437,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gewicht"
+          }
+        }
+      }
+    },
+    "Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout"
           }
         }
       }
