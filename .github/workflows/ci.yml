@@ -19,7 +19,9 @@ jobs:
     # Xcode 27. `macos-latest` and `macos-26` ship Xcode 26 only.
     # See https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md
     runs-on: xcode-27
-    timeout-minutes: 30
+    # Lint, build, and unit tests take about 16 minutes on this image; the UI tests
+    # (about 15 tests since Phase 3) need most of the rest.
+    timeout-minutes: 45
     env:
       # Same Xcode as local development (27.3, build 27C47). The image's default is
       # 27.1, so select it explicitly.

@@ -341,44 +341,45 @@ final class WorkoutLibraryUITests: XCTestCase {
 
     // MARK: Detail
 
-    /// The sample workouts, in library order.
-    private let sampleNames = [
-        "5 × 1000 m Intervals", "Archery Practice", "Endurance Ride", "Full Body",
-        "Thursday BodyPump", "Zone 2 Run",
-    ]
+    /// The sample workouts whose details are taller than the screen, in library order.
+    private let longWorkouts = ["5 × 1000 m Intervals", "Full Body"]
 
     @MainActor
     func testDetailContentScrollsAboveTheTabBar() {
         let app = launch(sampleData: true)
-        for name in sampleNames { assertDetailScrollsFully(name, in: app) }
+        for name in longWorkouts { assertDetailScrollsFully(name, in: app) }
     }
 
     @MainActor
     func testDetailContentScrollsAboveTheTabBarAtLargestTextSize() {
         let app = launch(
             sampleData: true, contentSize: "UICTContentSizeCategoryAccessibilityXXXL")
-        for name in ["5 × 1000 m Intervals", "Full Body"] {
-            assertDetailScrollsFully(name, in: app)
-        }
+        for name in longWorkouts { assertDetailScrollsFully(name, in: app) }
     }
 
     /// Opens a workout, scrolls to the end, and checks that the last row ends above the
     /// tab bar, so nothing stays hidden behind it.
     @MainActor
     private func assertDetailScrollsFully(_ name: String, in app: XCUIApplication) {
+        // Workouts are opened in library order, so the next one is never above the screen.
         let row = app.staticTexts[name]
         for _ in 0..<10 where !(row.exists && row.isHittable) { app.swipeUp() }
         row.tap()
-        let list = app.collectionViews.firstMatch
         XCTAssertTrue(app.buttons["edit-workout"].waitForExistence(timeout: 5))
-        for _ in 0..<10 { list.swipeUp() }
-        let last = list.cells.element(boundBy: list.cells.count - 1)
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(last.exists, "\(name): no rows")
+        let list = app.collectionViews.firstMatch
+        // Scroll until the list stops moving.
+        var lastFrame = CGRect.null
+        for _ in 0..<12 {
+            list.swipeUp(velocity: .fast)
+            let frame = list.cells.element(boundBy: list.cells.count - 1).frame
+            if frame == lastFrame { break }
+            lastFrame = frame
+        }
+        XCTAssertFalse(lastFrame.isNull, "\(name): no rows")
         XCTAssertLessThanOrEqual(
-            last.frame.maxY, tabBar.frame.minY, "\(name): the last row is behind the tab bar")
+            lastFrame.maxY, app.tabBars.firstMatch.frame.minY,
+            "\(name): the last row is behind the tab bar")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["new-workout"].firstMatch.waitForExistence(timeout: 5))
-        for _ in 0..<10 { app.collectionViews.firstMatch.swipeDown() }
     }
 }
