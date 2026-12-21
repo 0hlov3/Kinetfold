@@ -267,11 +267,14 @@ struct ExerciseRow: View {
     }
 }
 
-#Preview(traits: .sampleData) {
-    @Previewable @Query var templates: [WorkoutTemplate]
-    NavigationStack {
-        if let template = templates.first(where: { $0.name.contains("Intervals") }) {
-            WorkoutDetailView(templateID: template.id)
+// The sample data exists only in Debug builds (SampleWorkouts.swift).
+#if DEBUG
+    #Preview(traits: .sampleData) {
+        @Previewable @Query var templates: [WorkoutTemplate]
+        NavigationStack {
+            if let template = templates.first(where: { $0.name.contains("Intervals") }) {
+                WorkoutDetailView(templateID: template.id)
+            }
         }
     }
-}
+#endif

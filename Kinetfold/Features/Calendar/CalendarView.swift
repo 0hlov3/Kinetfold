@@ -315,6 +315,9 @@ private struct SelectedDay: View {
     }
 }
 
-#Preview(traits: .sampleData) {
-    CalendarView()
-}
+// The sample data exists only in Debug builds (SampleWorkouts.swift).
+#if DEBUG
+    #Preview(traits: .sampleData) {
+        CalendarView()
+    }
+#endif

@@ -395,6 +395,9 @@ extension Binding where Value == Bool {
     WorkoutEditor(mode: .create, workout: .starter(for: .running))
 }
 
-#Preview("Custom activity", traits: .sampleData) {
-    WorkoutEditor(mode: .create, workout: SampleWorkouts.bodyPump)
-}
+// The sample data exists only in Debug builds (SampleWorkouts.swift).
+#if DEBUG
+    #Preview("Custom activity", traits: .sampleData) {
+        WorkoutEditor(mode: .create, workout: SampleWorkouts.bodyPump)
+    }
+#endif

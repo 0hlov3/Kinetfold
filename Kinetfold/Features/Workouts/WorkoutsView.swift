@@ -208,9 +208,12 @@ struct WorkoutsView: View {
     }
 }
 
-#Preview("Library", traits: .sampleData) {
-    WorkoutsView()
-}
+// The sample data exists only in Debug builds (SampleWorkouts.swift).
+#if DEBUG
+    #Preview("Library", traits: .sampleData) {
+        WorkoutsView()
+    }
+#endif
 
 #Preview("Empty") {
     WorkoutsView()
