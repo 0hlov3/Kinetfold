@@ -10,6 +10,23 @@ nonisolated struct TemplatePropagation: Hashable, Sendable {
     var unreadable: [UUID] = []
 }
 
+/// Which future scheduled workouts an update of a template reaches, counted before the
+/// user decides, so the choice can say what it affects.
+nonisolated struct TemplateUpdateImpact: Hashable, Sendable {
+    /// Would get the new version.
+    var updated = 0
+    /// Changed for their day by the user, or replaced: they keep their own copy.
+    var keptCustomized = 0
+    /// Started or recorded: they keep the version they were done with.
+    var keptStarted = 0
+    /// Skipped: they keep their copy, so undoing the skip brings back what was planned.
+    var keptSkipped = 0
+    /// Their stored copy cannot be read, so it is not overwritten.
+    var unreadable = 0
+
+    var kept: Int { keptCustomized + keptStarted + keptSkipped + unreadable }
+}
+
 /// What `WorkoutTemplate.remove` did.
 nonisolated enum TemplateRemoval: Hashable, Sendable {
     /// Still referenced by an active plan or a future occurrence: hidden from the
@@ -115,6 +132,38 @@ extension WorkoutTemplate {
                 && (occurrence.sessions ?? []).isEmpty
                 && occurrence.sourceTemplateRevision != contentRevision
         }
+    }
+
+    /// How applying the template to its future scheduled workouts would treat each of
+    /// them: the same rules as `applyToFutureOccurrences`, without changing anything.
+    ///
+    /// - Parameter afterEditing: count as if the template's content were about to
+    ///   change, so every eligible occurrence would be out of date. Otherwise only
+    ///   occurrences older than the current revision count as updated.
+    ///
+    /// Cancelled occurrences and occurrences before `today` are not counted: they are
+    /// not on the schedule, or are history.
+    func updateImpact(from today: LocalDate, afterEditing: Bool) -> TemplateUpdateImpact {
+        var impact = TemplateUpdateImpact()
+        for occurrence in scheduledWorkouts ?? [] {
+            guard let day = occurrence.day, day >= today, occurrence.kind == .workout,
+                let status = occurrence.planningStatus, status != .cancelled
+            else { continue }
+            if !(occurrence.sessions ?? []).isEmpty {
+                impact.keptStarted += 1
+            } else if status == .skipped {
+                impact.keptSkipped += 1
+            } else if occurrence.isCustomized {
+                impact.keptCustomized += 1
+            } else if afterEditing || occurrence.sourceTemplateRevision != contentRevision {
+                if (try? occurrence.snapshot()) == nil {
+                    impact.unreadable += 1
+                } else {
+                    impact.updated += 1
+                }
+            }
+        }
+        return impact
     }
 
     // MARK: Removing

@@ -301,6 +301,13 @@ struct SchedulingPersistenceTests {
         #expect(template.contentRevision == 1)
         #expect(sorted(plan).allSatisfy { (try? $0.snapshot()) == Fixture.intervals })
         #expect(sorted(plan).allSatisfy { $0.sourceTemplateRevision == 0 })
+
+        // "Update template only" leaves them out of date; applying later reaches them.
+        #expect(template.updateImpact(from: today, afterEditing: false).updated == 4)
+        let applied = try template.applyToFutureOccurrences(from: today, now: now, in: context)
+        #expect(applied.updated.count == 4)
+        #expect(sorted(plan).allSatisfy { (try? $0.snapshot().title) == "Harder Intervals" })
+        #expect(template.updateImpact(from: today, afterEditing: false).updated == 0)
     }
 
     @Test func applyingTemplateChangesUpdatesOnlyEligibleFutureOccurrences() throws {
@@ -324,10 +331,20 @@ struct SchedulingPersistenceTests {
         try skipped.skip(now: now, in: context)
         try rescheduled.reschedule(to: Fixture.date(2027, 1, 14), at: nil, now: now, in: context)
 
+        // The count shown before the user chooses matches what the update does.
+        let impact = template.updateImpact(from: today, afterEditing: true)
+        #expect(
+            impact
+                == TemplateUpdateImpact(
+                    updated: 3, keptCustomized: 1, keptStarted: 1, keptSkipped: 1, unreadable: 0))
+        // Before any edit, nothing is out of date.
+        #expect(template.updateImpact(from: today, afterEditing: false).updated == 0)
+
         var changed = Fixture.intervals
         changed.title = "Harder Intervals"
         let result = try template.updateAndApplyToFutureOccurrences(
             changed, today: today, now: now, in: context)
+        #expect(result.updated.count == impact.updated)
 
         let expected = [rescheduled, all[6], all[7]].map(\.id)
         #expect(Set(result.updated) == Set(expected))
@@ -348,6 +365,9 @@ struct SchedulingPersistenceTests {
         let unreadable = sorted(plan)[0]
         let futureFormat = Data(#"{"formatVersion":99,"payload":{}}"#.utf8)
         try context.commit { unreadable.snapshotData = futureFormat }
+
+        let impact = template.updateImpact(from: today, afterEditing: true)
+        #expect(impact.updated == 3 && impact.unreadable == 1)
 
         var changed = Fixture.intervals
         changed.title = "Harder Intervals"

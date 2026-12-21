@@ -152,4 +152,54 @@ final class PlanUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Training Plans"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["No Training Plans"].waitForExistence(timeout: 5))
     }
+
+    /// Editing a workout from the library asks whether its scheduled workouts get the
+    /// new version. "Template only" leaves them as they were; the workout's menu can
+    /// bring the new version to them later.
+    @MainActor
+    func testUpdatingATemplateAndItsScheduledWorkouts() {
+        let app = launch()
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        let intervals = app.staticTexts["5 × 1000 m Intervals"]
+        XCTAssertTrue(intervals.waitForExistence(timeout: 5))
+        intervals.tap()
+        app.buttons["edit-workout"].tap()
+        let name = app.textFields["workout-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        // Where the cursor lands depends on the tap; the name only has to change.
+        name.tap()
+        name.typeText(" Plus ")
+        app.buttons["save-workout"].tap()
+
+        // Four Thursdays of the plan use it.
+        let withScheduled = app.buttons["update-template-and-scheduled"].firstMatch
+        XCTAssertTrue(withScheduled.waitForExistence(timeout: 5))
+        XCTAssertEqual(withScheduled.label, "Update Template and 4 Scheduled Workouts")
+        app.buttons["update-template-only"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["edit-workout"].waitForExistence(timeout: 5))
+
+        // The scheduled Thursday still has the previous version.
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        let rows = app.buttons.matching(identifier: "calendar-occurrence")
+        let old = rows.matching(NSPredicate(format: "label BEGINSWITH '5 × 1000 m Intervals,'"))
+            .firstMatch
+        for _ in 0..<4 where !old.exists { app.swipeUp() }
+        XCTAssertTrue(old.exists)
+
+        // Bring the new version to them from the workout's menu.
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        app.buttons["workout-actions"].tap()
+        app.buttons["apply-template"].tap()
+        let confirm = app.buttons["confirm-apply-template"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertEqual(confirm.label, "Update 4 Scheduled Workouts")
+        confirm.tap()
+
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        let updated = rows.matching(NSPredicate(format: "label CONTAINS 'Plus'"))
+            .firstMatch
+        for _ in 0..<4 where !updated.exists { app.swipeUp() }
+        XCTAssertTrue(updated.exists)
+        XCTAssertFalse(old.exists)
+    }
 }

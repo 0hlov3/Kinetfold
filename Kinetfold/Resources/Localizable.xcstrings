@@ -51,6 +51,126 @@
         }
       }
     },
+    "%lld already started keep the version they were done with." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already started keeps the version it was done with."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld already started keep the version they were done with."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bereits begonnenes behält die Version, mit der es gemacht wurde."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bereits begonnene behalten die Version, mit der sie gemacht wurden."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld can’t be read and are left as they are." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld can’t be read and is left as it is."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld can’t be read and are left as they are."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kann nicht gelesen werden und bleibt, wie es ist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld können nicht gelesen werden und bleiben, wie sie sind."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld changed for their day keep their own version." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changed for its day keeps its own version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changed for their day keep their own version."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld für seinen Tag geändertes behält seine eigene Version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld für ihren Tag geänderte behalten ihre eigene Version."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld exercises · %lld sets" : {
       "localizations" : {
         "en" : {
@@ -271,6 +391,46 @@
         }
       }
     },
+    "%lld scheduled workouts from today on get the new version." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scheduled workout from today on gets the new version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scheduled workouts from today on get the new version."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld geplantes Workout ab heute erhält die neue Version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld geplante Workouts ab heute erhalten die neue Version."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld sets of %lld repetitions" : {
       "localizations" : {
         "en" : {
@@ -364,6 +524,46 @@
                       "value" : "%arg Wiederholungen"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld skipped keep their version." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld skipped keeps its version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld skipped keep their version."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld übersprungenes behält seine Version."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld übersprungene behalten ihre Version."
                 }
               }
             }
@@ -2281,6 +2481,16 @@
         }
       }
     },
+    "Past days and recorded workouts never change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergangene Tage und aufgezeichnete Workouts ändern sich nie."
+          }
+        }
+      }
+    },
     "Past days, recorded workouts, and days you changed by hand stay as they are." : {
       "localizations" : {
         "de" : {
@@ -3547,6 +3757,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bevorstehend"
+          }
+        }
+      }
+    },
+    "Update %lld Scheduled Workouts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Update %lld Scheduled Workout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Update %lld Scheduled Workouts"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld geplantes Workout aktualisieren"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld geplante Workouts aktualisieren"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Update Scheduled Workouts Too?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch geplante Workouts aktualisieren?"
+          }
+        }
+      }
+    },
+    "Update Scheduled Workouts?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplante Workouts aktualisieren?"
+          }
+        }
+      }
+    },
+    "Update Scheduled Workouts…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplante Workouts aktualisieren …"
+          }
+        }
+      }
+    },
+    "Update Template Only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die Vorlage aktualisieren"
+          }
+        }
+      }
+    },
+    "Update Template and %lld Scheduled Workouts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Update Template and %lld Scheduled Workout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Update Template and %lld Scheduled Workouts"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vorlage und %lld geplantes Workout aktualisieren"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vorlage und %lld geplante Workouts aktualisieren"
+                }
+              }
+            }
           }
         }
       }

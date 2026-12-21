@@ -29,8 +29,10 @@ private struct WorkoutDetailContent: View {
     @State private var editing: EditRequest?
     @State private var templateToDelete: WorkoutTemplate?
     @State private var notice: WorkoutActionNotice?
+    @State private var confirmsApplying = false
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.today) private var today
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -57,6 +59,20 @@ private struct WorkoutDetailContent: View {
         .sheet(item: $editing) { request in
             WorkoutEditor(mode: .edit(template), workout: request.snapshot)
         }
+        .confirmationDialog(
+            "Update Scheduled Workouts?", isPresented: $confirmsApplying,
+            titleVisibility: .visible
+        ) {
+            let impact = template.updateImpact(from: today, afterEditing: false)
+            Button("Update \(impact.updated) Scheduled Workouts") {
+                performWorkoutAction($notice) {
+                    try template.applyToFutureOccurrences(from: today, now: .now, in: modelContext)
+                }
+            }
+            .accessibilityIdentifier("confirm-apply-template")
+        } message: {
+            Text(verbatim: template.updateImpact(from: today, afterEditing: false).explanation)
+        }
         .deleteWorkoutConfirmation($templateToDelete) { dismiss() }
         .workoutNoticeAlert($notice)
     }
@@ -79,6 +95,14 @@ private struct WorkoutDetailContent: View {
                 }
             }
             .disabled(!canDuplicate)
+            // After "Update Template Only", future scheduled workouts still have the
+            // previous version; this brings it to them later.
+            if template.updateImpact(from: today, afterEditing: false).updated > 0 {
+                Button("Update Scheduled Workouts…", systemImage: "arrow.triangle.2.circlepath") {
+                    confirmsApplying = true
+                }
+                .accessibilityIdentifier("apply-template")
+            }
             if template.isArchived {
                 Button("Restore", systemImage: "arrow.uturn.backward") {
                     performWorkoutAction($notice) {
