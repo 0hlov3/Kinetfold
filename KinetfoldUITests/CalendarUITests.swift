@@ -126,4 +126,61 @@ final class CalendarUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS %@", "Added by hand"))
         XCTAssertTrue(source.firstMatch.exists)
     }
+
+    /// The actions on one day, from the detail screen's menu, without any gesture:
+    /// moving a workout up, skipping and undoing it, and cancelling after confirming.
+    @MainActor
+    func testOccurrenceActionsWithoutGestures() {
+        let app = launchCalendar()
+        let rows = app.buttons.matching(identifier: "calendar-occurrence")
+        func row(_ title: String) -> XCUIElement {
+            rows.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        }
+        func mondayTitles() -> [String] {
+            rows.allElementsBoundByIndex.map(\.label)
+                .filter { $0.contains("Zone 2 Run") || $0.contains("Full Body") }
+        }
+        XCTAssertTrue(row("Full Body").waitForExistence(timeout: 5))
+        XCTAssertTrue(mondayTitles()[0].contains("Zone 2 Run"))
+
+        // Move the evening workout above the morning one.
+        row("Full Body").tap()
+        let actions = app.buttons["occurrence-actions"]
+        XCTAssertTrue(actions.waitForExistence(timeout: 5))
+        actions.tap()
+        app.buttons["Move Up"].tap()
+        // Skip it, then take that back.
+        actions.tap()
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Skipped'")).firstMatch
+                .waitForExistence(timeout: 5))
+        actions.tap()
+        app.buttons["Undo Skip"].tap()
+        actions.tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+        app.buttons["Skip"].tap()
+        actions.tap()
+        app.buttons["Undo Skip"].tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        XCTAssertTrue(row("Full Body").waitForExistence(timeout: 5))
+        XCTAssertTrue(mondayTitles()[0].contains("Full Body"), "\(mondayTitles())")
+        XCTAssertTrue(row("Full Body").label.contains("Planned"), row("Full Body").label)
+
+        // Cancelling asks first. Thursday is further down the list.
+        let intervals = row("5 × 1000 m Intervals")
+        for _ in 0..<5 where !intervals.isHittable { app.swipeUp() }
+        intervals.tap()
+        XCTAssertTrue(actions.waitForExistence(timeout: 5))
+        actions.tap()
+        app.buttons["Cancel Workout"].tap()
+        let confirm = app.buttons["confirm-cancel-occurrence"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["5 × 1000 m Intervals"].exists)
+        confirm.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(row("Endurance Ride").waitForExistence(timeout: 5))
+        XCTAssertFalse(row("5 × 1000 m Intervals").exists)
+    }
 }

@@ -86,7 +86,7 @@ struct SchedulingPersistenceTests {
             tuesday.map { try? $0.snapshot().title } == [
                 "Intervals", "Upper Body", "Thursday Class",
             ])
-        #expect(tuesday.map(\.orderInDay) == [0, 1, 2])
+        #expect(tuesday.map(\.orderInDay) == [0, 1024, 2048])
         #expect(tuesday.last?.time == LocalTime(hour: 18, minute: 0))
         #expect(tuesday.last?.sourceEntryID == nil)
     }

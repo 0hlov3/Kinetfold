@@ -121,6 +121,67 @@ extension ScheduledWorkout {
         }
     }
 
+    /// Moves this occurrence to `position` (0 is first) among the occurrences of its day
+    /// that are on the schedule.
+    ///
+    /// Only this occurrence is marked as moved by the user (rescheduled). Usually it is
+    /// also the only one whose `orderInDay` changes; when the day has to be renumbered
+    /// (`DayOrdering.move`), the others keep their order and stay as they were otherwise,
+    /// so plan changes still reach the untouched ones. Cancelled occurrences and
+    /// occurrences with a started or completed session cannot be moved.
+    func move(toPosition position: Int, now: Date, in context: ModelContext) throws {
+        guard let planningStatus else { throw SchedulingError.invalidStoredValue }
+        guard planningStatus != .cancelled else { throw SchedulingError.notPlanned(.cancelled) }
+        guard !hasStartedOrCompletedSession else { throw SchedulingError.alreadyStarted }
+        let day = try sameDay(in: context)
+        let changes = DayOrdering.move(
+            id, toPosition: position,
+            in: day.map { DayOrdering.Item(id: $0.id, orderInDay: $0.orderInDay) })
+        guard !changes.isEmpty else { return }
+        try context.commit {
+            for occurrence in day {
+                if let order = changes[occurrence.id] { occurrence.orderInDay = order }
+            }
+            isRescheduled = true
+            updatedAt = now
+        }
+    }
+
+    /// This occurrence's position among the occurrences of its day on the schedule, and
+    /// how many there are.
+    func positionInDay(in context: ModelContext) throws -> (position: Int, count: Int) {
+        let day = try sameDay(in: context)
+        return (day.firstIndex { $0.id == id } ?? 0, day.count)
+    }
+
+    /// The occurrences of this occurrence's day that are on the schedule (not
+    /// cancelled), in display order. Includes this one.
+    private func sameDay(in context: ModelContext) throws -> [ScheduledWorkout] {
+        let key = dayKey
+        let cancelled = PlanningStatus.cancelled.rawValue
+        return try context.fetch(
+            FetchDescriptor<ScheduledWorkout>(
+                predicate: #Predicate { $0.dayKey == key && $0.statusRaw != cancelled })
+        ).sorted { $0.dayOrderKey < $1.dayOrderKey }
+    }
+
+    /// Replaces this occurrence's workout with another one from the library, for this
+    /// day only.
+    ///
+    /// The occurrence gets its own copy of `template`. One that came from a plan is
+    /// marked customized, so the plan does not put its own workout back and changes to
+    /// either template no longer reach it. One added by hand simply follows the new
+    /// template from now on, as if it had been scheduled from it.
+    func replace(with template: WorkoutTemplate, now: Date, in context: ModelContext) throws {
+        try requireModifiable()
+        guard kind == .workout else { throw SchedulingError.notAWorkout }
+        _ = try template.snapshot()
+        try context.commit {
+            try takeSnapshot(of: template, now: now)
+            if sourceEntryID != nil { isCustomized = true }
+        }
+    }
+
     /// Replaces the workout of this occurrence only. The template and other
     /// occurrences are not affected, and template changes no longer apply to it.
     func customize(_ workout: WorkoutSnapshot, now: Date, in context: ModelContext) throws {
@@ -183,13 +244,13 @@ extension ScheduledWorkout {
         }
     }
 
-    /// One more than the highest `orderInDay` on `day`.
+    /// The `orderInDay` after everything already on `day` (`DayOrdering.after`).
     static func nextOrder(on day: LocalDate, in context: ModelContext) throws -> Int {
         let key = day.dayKey
         var descriptor = FetchDescriptor<ScheduledWorkout>(
             predicate: #Predicate { $0.dayKey == key },
             sortBy: [SortDescriptor(\.orderInDay, order: .reverse)])
         descriptor.fetchLimit = 1
-        return (try context.fetch(descriptor).first?.orderInDay ?? -1) + 1
+        return DayOrdering.after(try context.fetch(descriptor).map(\.orderInDay))
     }
 }

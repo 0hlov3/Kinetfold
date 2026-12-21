@@ -431,6 +431,26 @@
         }
       }
     },
+    "Actions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionen"
+          }
+        }
+      }
+    },
+    "Actions here change this day only. Changes to the plan do not undo them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionen hier ändern nur diesen Tag. Änderungen am Plan machen sie nicht rückgängig."
+          }
+        }
+      }
+    },
     "Active" : {
       "localizations" : {
         "de" : {
@@ -581,6 +601,26 @@
         }
       }
     },
+    "Cancel Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout streichen"
+          }
+        }
+      }
+    },
+    "Cancel “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ streichen?"
+          }
+        }
+      }
+    },
     "Cancelled" : {
       "localizations" : {
         "de" : {
@@ -631,12 +671,32 @@
         }
       }
     },
+    "Changes apply only to this workout on %@. The workout in your library and the plan stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen gelten nur für dieses Workout am %@. Das Workout in deiner Bibliothek und der Plan bleiben unverändert."
+          }
+        }
+      }
+    },
     "Choose a Workout" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Workout auswählen"
+          }
+        }
+      }
+    },
+    "Choose a last day between yesterday and the plan’s current end." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen letzten Tag zwischen gestern und dem aktuellen Ende des Plans."
           }
         }
       }
@@ -677,6 +737,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auslaufen"
+          }
+        }
+      }
+    },
+    "Could Not Change the Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout konnte nicht geändert werden"
           }
         }
       }
@@ -891,12 +961,32 @@
         }
       }
     },
+    "Edit for This Day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur für diesen Tag ändern"
+          }
+        }
+      }
+    },
     "Empty" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leer"
+          }
+        }
+      }
+    },
+    "End the plan before you archive it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beende den Plan, bevor du ihn archivierst."
           }
         }
       }
@@ -1131,12 +1221,42 @@
         }
       }
     },
+    "It is removed from the schedule and its plan will not schedule it again. This cannot be undone. To keep it for later, skip it instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wird aus dem Kalender entfernt, und sein Plan plant es nicht erneut. Das kann nicht rückgängig gemacht werden. Wenn du es behalten möchtest, überspringe es stattdessen."
+          }
+        }
+      }
+    },
+    "It is removed from the schedule. This cannot be undone. To keep it for later, skip it instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wird aus dem Kalender entfernt. Das kann nicht rückgängig gemacht werden. Wenn du es behalten möchtest, überspringe es stattdessen."
+          }
+        }
+      }
+    },
     "Keep Editing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weiter bearbeiten"
+          }
+        }
+      }
+    },
+    "Keep Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout behalten"
           }
         }
       }
@@ -1491,6 +1611,16 @@
         }
       }
     },
+    "Only this workout moves. Its plan stays as it is and will not move it back." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur dieses Workout wird verschoben. Sein Plan bleibt unverändert und verschiebt es nicht zurück."
+          }
+        }
+      }
+    },
     "Open" : {
       "localizations" : {
         "de" : {
@@ -1801,12 +1931,52 @@
         }
       }
     },
+    "Replace" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzen"
+          }
+        }
+      }
+    },
+    "Replace Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout ersetzen"
+          }
+        }
+      }
+    },
+    "Replaces the workout on %@ only. The plan and the workouts in your library stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetzt nur das Workout am %@. Der Plan und die Workouts in deiner Bibliothek bleiben unverändert."
+          }
+        }
+      }
+    },
     "Required" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erforderlich"
+          }
+        }
+      }
+    },
+    "Reschedule" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschieben"
           }
         }
       }
@@ -1857,6 +2027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restore the plan before you end it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle den Plan wieder her, bevor du ihn beendest."
           }
         }
       }
@@ -1967,6 +2147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gestrichene Workouts anzeigen"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
           }
         }
       }
@@ -2111,6 +2301,16 @@
         }
       }
     },
+    "The plan has problems that need to be fixed first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Plan hat Probleme, die zuerst behoben werden müssen."
+          }
+        }
+      }
+    },
     "The planned duration of this workout will be removed." : {
       "localizations" : {
         "de" : {
@@ -2181,6 +2381,26 @@
         }
       }
     },
+    "This entry was saved by a newer version of Kinetfold and cannot be changed. Kinetfold has not changed it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Eintrag wurde von einer neueren Version von Kinetfold gespeichert und kann nicht geändert werden. Kinetfold hat ihn nicht verändert."
+          }
+        }
+      }
+    },
+    "This is a rest day, not a workout." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist ein Ruhetag, kein Workout."
+          }
+        }
+      }
+    },
     "This repeat block is no longer part of the workout." : {
       "localizations" : {
         "de" : {
@@ -2201,6 +2421,16 @@
         }
       }
     },
+    "This workout can no longer be changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Workout kann nicht mehr geändert werden."
+          }
+        }
+      }
+    },
     "This workout cannot be read by this version of Kinetfold. Deleting it removes it permanently." : {
       "localizations" : {
         "de" : {
@@ -2211,12 +2441,52 @@
         }
       }
     },
+    "This workout has been started, so it can no longer be moved or changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Workout wurde begonnen und kann nicht mehr verschoben oder geändert werden."
+          }
+        }
+      }
+    },
+    "This workout has been started, so its plan can no longer change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Workout wurde begonnen, daher kann sich seine Planung nicht mehr ändern."
+          }
+        }
+      }
+    },
     "This workout is added to this day only, not to a training plan." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieses Workout wird nur für diesen Tag hinzugefügt, nicht zu einem Trainingsplan."
+          }
+        }
+      }
+    },
+    "This workout is cancelled and can no longer be changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Workout ist gestrichen und kann nicht mehr geändert werden."
+          }
+        }
+      }
+    },
+    "This workout is skipped. Undo the skip first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Workout ist übersprungen. Mach das Überspringen zuerst rückgängig."
           }
         }
       }
@@ -2327,6 +2597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zwei Elemente haben dieselbe Identität. Lösche eins und füge es neu hinzu."
+          }
+        }
+      }
+    },
+    "Undo Skip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen rückgängig"
           }
         }
       }
@@ -2501,6 +2781,16 @@
         }
       }
     },
+    "You cancelled this workout. It stays in your records." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast dieses Workout gestrichen. Es bleibt in deinen Aufzeichnungen."
+          }
+        }
+      }
+    },
     "You changed this workout for this day only." : {
       "localizations" : {
         "de" : {
@@ -2517,6 +2807,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du hast dieses Workout verschoben."
+          }
+        }
+      }
+    },
+    "You replaced this workout for this day only." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast dieses Workout nur für diesen Tag ersetzt."
           }
         }
       }

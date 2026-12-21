@@ -313,8 +313,38 @@ enum WorkoutErrorText {
             "This workout's data is damaged and cannot be read. Kinetfold has not changed it."
         case is ValidationError:
             "The workout has problems that need to be fixed first."
+        case let error as SchedulingError:
+            ScheduleErrorText.message(for: error)
         default:
             "The change could not be saved. Nothing was changed. Try again."
+        }
+    }
+}
+
+/// A user-facing explanation of a refused scheduling operation.
+enum ScheduleErrorText {
+    static func message(for error: SchedulingError) -> LocalizedStringResource {
+        switch error {
+        case .notPlanned(.skipped):
+            "This workout is skipped. Undo the skip first."
+        case .notPlanned(.cancelled):
+            "This workout is cancelled and can no longer be changed."
+        case .notPlanned(.planned):
+            "This workout can no longer be changed."
+        case .alreadyStarted:
+            "This workout has been started, so its plan can no longer change."
+        case .notAWorkout:
+            "This is a rest day, not a workout."
+        case .invalidStoredValue:
+            "This entry was saved by a newer version of Kinetfold and cannot be changed. Kinetfold has not changed it."
+        case .invalidPlan, .invalidDraft:
+            "The plan has problems that need to be fixed first."
+        case .invalidLastDay:
+            "Choose a last day between yesterday and the plan’s current end."
+        case .planInProgress:
+            "End the plan before you archive it."
+        case .planArchived:
+            "Restore the plan before you end it."
         }
     }
 }

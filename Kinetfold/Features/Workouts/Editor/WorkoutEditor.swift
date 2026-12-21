@@ -11,6 +11,9 @@ struct WorkoutEditor: View {
     enum Mode {
         case create
         case edit(WorkoutTemplate)
+        /// One scheduled workout, for its day only. The template and the plan stay as
+        /// they are.
+        case occurrence(ScheduledWorkout)
     }
 
     private let mode: Mode
@@ -64,16 +67,14 @@ struct WorkoutEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                if case .occurrence(let occurrence) = mode { occurrenceNote(occurrence) }
                 if !issues.isEmpty { issuesSection }
                 detailsSection
                 contentSections
                 notesSection
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(
-                isCreating
-                    ? Text(draft.activity.newWorkoutTitle) : Text("Edit Workout")
-            )
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -142,7 +143,30 @@ struct WorkoutEditor: View {
         }
     }
 
+    private var title: Text {
+        switch mode {
+        case .create: Text(draft.activity.newWorkoutTitle)
+        case .edit: Text("Edit Workout")
+        case .occurrence: Text("Edit for This Day")
+        }
+    }
+
     // MARK: Sections
+
+    private func occurrenceNote(_ occurrence: ScheduledWorkout) -> some View {
+        Section {
+            Label {
+                if let day = occurrence.day {
+                    Text(
+                        "Changes apply only to this workout on \(day.formatted(.dateTime.weekday(.wide).month(.wide).day())). The workout in your library and the plan stay as they are."
+                    )
+                }
+            } icon: {
+                Image(systemName: "calendar.badge.exclamationmark")
+            }
+            .font(.subheadline)
+        }
+    }
 
     private var issuesSection: some View {
         Section {
@@ -332,6 +356,11 @@ struct WorkoutEditor: View {
                 // Only the template changes. Scheduled workouts keep their snapshots;
                 // applying the change to them is a separate, explicit action (Phase 4).
                 try template.update(to: snapshot, now: .now, in: modelContext)
+            case .occurrence(let occurrence):
+                // Saving without changes does not mark the workout as changed.
+                if hasChanges {
+                    try occurrence.customize(snapshot, now: .now, in: modelContext)
+                }
             }
             dismiss()
         } catch {
