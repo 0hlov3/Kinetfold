@@ -10,7 +10,7 @@ import XCTest
 ///     TEST_RUNNER_KINETFOLD_CONTENT_SIZE=UICTContentSizeCategoryAccessibilityXXXL \
 ///     xcodebuild test -only-testing:KinetfoldUITests/ScreenshotTests ...
 ///
-/// Dark mode follows the simulator: `xcrun simctl ui <device> appearance dark`. The
+/// `TEST_RUNNER_KINETFOLD_APPEARANCE=dark` switches the simulator to dark mode. The
 /// screenshots are attachments in the result bundle (`xcresulttool export attachments`).
 final class ScreenshotTests: XCTestCase {
     private var environment: [String: String] { ProcessInfo.processInfo.environment }
@@ -31,10 +31,12 @@ final class ScreenshotTests: XCTestCase {
         if let size = environment["KINETFOLD_CONTENT_SIZE"] {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", size]
         }
+        XCUIDevice.shared.appearance =
+            environment["KINETFOLD_APPEARANCE"] == "dark" ? .dark : .light
         app.launch()
 
         app.tabBars.buttons.element(boundBy: 2).tap()
-        XCTAssertTrue(app.staticTexts["Zone 2 Run"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["5 × 1000 m Intervals"].waitForExistence(timeout: 5))
         capture("1-library")
 
         openEditor(of: "5 × 1000 m Intervals", app: app, detail: "2-detail-intervals")
@@ -53,7 +55,8 @@ final class ScreenshotTests: XCTestCase {
     @MainActor
     private func openEditor(of name: String, app: XCUIApplication, detail: String?) {
         let row = app.staticTexts[name]
-        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
+        // Rows below the screen are only created when scrolled to.
+        for _ in 0..<8 where !(row.exists && row.isHittable) { app.swipeUp() }
         row.tap()
         let edit = app.buttons["edit-workout"]
         XCTAssertTrue(edit.waitForExistence(timeout: 5))

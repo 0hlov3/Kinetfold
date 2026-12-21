@@ -36,8 +36,9 @@ docs/                       documentation
 scripts/                    helper scripts used by the Makefile and CI
 ```
 
-Folders are created only when they hold code. `Services/` and a shared UI components
-folder do not exist yet. They will be added together with the first code that needs them
+Folders are created only when they hold code. `Features/Workouts/Editor/` holds the
+editors and the few input components they share. `Services/` and an app-wide UI
+components folder do not exist yet. They will be added together with the first code that needs them
 (see the roadmap).
 
 The Xcode project uses **file-system synchronized groups** (Xcode 16+): the `Kinetfold`,
@@ -108,6 +109,34 @@ CloudKit is explicitly disabled in the `ModelConfiguration` until sync is built.
 **Isolation.** The models are `nonisolated` (they are nested in the `nonisolated`
 `SchemaV1`) and not `Sendable`. The compiler keeps each one in the isolation domain of
 the context it came from; the app uses the main context.
+
+### Editing with drafts
+
+Editors never bind fields to SwiftData models. An editor copies the template's
+definition into a value (`WorkoutDraft`) in `@State`, and nested editors (steps,
+exercises) work on their own copies (`StepForm`, `ExerciseForm`), presented as sheets
+with Cancel and Done. Because these are value types, a copy cannot share state with the
+original: Cancel simply drops it. Only Save validates the whole draft and calls a
+template operation, which commits atomically. Comparing the draft with one made from the
+original tells whether there are unsaved changes.
+
+- **Identity, not position.** Steps, repeat blocks, and exercises are addressed by their
+  stable `id` (`EnduranceWorkout.replaceStep`, `StrengthWorkout.upsertExercise`), so an
+  editor that was opened before a reorder still edits the right element, and an element
+  that no longer exists is not edited at all. These operations live in
+  `Models/WorkoutEditing.swift` and are unit-tested.
+- **Number fields hold text.** The forms keep what the user typed and parse it with the
+  locale's decimal separator when the editor saves (`NumberInput`). Text that is not a
+  number is reported; it never silently falls back to the previous value, and a field
+  that still has focus is read like any other.
+- **Sheets are presented from the editor root**, not from rows inside the form: rows of a
+  `List` or `Form` are created lazily, and a sheet attached to one can disappear with it.
+- **Gesture alternatives.** Every reorder or delete gesture is also a context menu item
+  and a VoiceOver action (`rowActions`).
+
+The workout library filters and sorts in memory (`LibraryFilter`, `LibrarySortKey`)
+rather than in the `@Query`, so locale-aware matching and ordering stay in tested, pure
+code. A personal library is small enough for this.
 
 ### Dependency injection via the SwiftUI environment
 

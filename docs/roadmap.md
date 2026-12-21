@@ -28,11 +28,18 @@ The data model and its rules for every later phase, without UI
 - In-memory stores for tests; an error screen instead of a crash when the store cannot
   be opened
 
-## Phase 3: Workout templates
+## Phase 3: Workout library and editors ✅
 
-- Create and edit reusable workouts: running and cycling (time- and distance-based
-  intervals, heart-rate zones, warm-up, recovery, cooldown), strength (exercises, sets,
-  repetitions, weights), and custom activities (e.g. BodyPump, archery)
+- Workouts tab: templates with search, activity filter, locale-aware ordering,
+  duplicate, archive and restore, and safe deletion (archived instead while a plan uses
+  the template)
+- Editors on drafts for running and cycling (steps, time, distance, and open goals,
+  heart rate zones, pace, power, repeat blocks), strength (exercises, sets, repetitions,
+  optional weight and rest), and custom activities (unstructured or with exercises)
+- Summaries that distinguish exact totals, partial values, open steps, and estimates
+- Editing a template changes only the template; unchanged saves keep the revision
+- Accessible reordering, English and German, light and dark mode, Dynamic Type
+- Debug-only sample workouts for previews and UI tests, in in-memory stores only
 
 ## Phase 4: Training plans and scheduling
 
@@ -62,15 +69,26 @@ they start to matter.
   becomes active again, but not while it stays in the foreground past midnight.
 - **The first weekday comes from the system locale.** The training week starts on Monday
   or Sunday depending on the region. A user setting may be needed once plans exist.
-- **VoiceOver has not been verified manually.** The app uses standard controls, which
-  provide labels, and was checked at the largest Dynamic Type size. Nobody has navigated
-  it with VoiceOver yet.
+- **VoiceOver has not been verified manually.** The app uses standard controls, custom
+  accessibility labels for steps and exercises, and VoiceOver actions for reordering,
+  and was checked at the largest Dynamic Type size in screenshots. Nobody has navigated
+  it with VoiceOver on a device or in the simulator yet.
 - **iOS 26 has not been verified at runtime.** The deployment target is iOS 26.0, but the
   app has only run on iOS 27.3 (locally) and iOS 27.2 (CI). Install an iOS 26 simulator
   runtime and run the tests on it.
 - **No final app icon.** The asset catalog has an empty `AppIcon` slot.
-- **No preview data yet.** Previews will need an in-memory container with sample data;
-  add it with the first view that queries the store (Phase 3).
+- **No planned duration for custom activities with exercises.** `StrengthWorkout` has
+  no duration field; adding one needs a new payload format version. Decide before
+  adding it.
+- **Applying template edits to scheduled workouts has no UI yet.** The editor saves the
+  template only (`update`); `updateAndApplyToFutureOccurrences` gets its choice with the
+  plan UI in Phase 4.
+- **Long text at the largest accessibility sizes.** Single-line fields (workout and
+  exercise names) and picker values truncate, as in system apps; the full text is
+  visible while editing.
+- **The String Catalog is maintained by hand outside Xcode.** `xcodebuild` does not add
+  new keys to it. `LocalizationTests` checks that every key has a German translation,
+  but not that every string in the code is in the catalog; building in Xcode syncs it.
 - **Endurance sessions are not resumable at the step level.** Only summary values are
   recorded until Phase 5 adds step progress.
 - **Unreadable store has no recovery path.** The app shows an error and leaves the file

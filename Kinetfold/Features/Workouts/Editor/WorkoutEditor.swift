@@ -31,6 +31,7 @@ struct WorkoutEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
     ///   - workout: The starting definition: a starter workout or the template's current
@@ -163,7 +164,9 @@ struct WorkoutEditor: View {
         Section {
             LabeledContent("Name") {
                 TextField("Name", text: $draft.title, prompt: Text("Required"))
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(
+                        dynamicTypeSize.isAccessibilitySize ? .leading : .trailing
+                    )
                     .focused($focus, equals: .title)
                     .submitLabel(.done)
                     .accessibilityIdentifier("workout-name")
@@ -171,7 +174,9 @@ struct WorkoutEditor: View {
             if draft.activity == .custom {
                 LabeledContent("Activity") {
                     TextField("Activity", text: $draft.customActivityName, prompt: Text("Required"))
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(
+                            dynamicTypeSize.isAccessibilitySize ? .leading : .trailing
+                        )
                         .focused($focus, equals: .customActivityName)
                         .accessibilityIdentifier("custom-activity-name")
                 }

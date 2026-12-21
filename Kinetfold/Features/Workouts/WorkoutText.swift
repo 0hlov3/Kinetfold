@@ -96,20 +96,20 @@ extension WorkoutSnapshot {
 
 // MARK: - Values
 
-enum WorkoutFormat {
-    /// "45 min", "1 hr, 30 min", "2 min, 30 sec"; spelled out for VoiceOver.
+nonisolated enum WorkoutFormat {
+    /// "45 min", "1 hr, 30 min", "2 min, 30 sec"; `.wide` spells units out for VoiceOver.
     static func duration(
-        _ seconds: Double, width: Duration.UnitsFormatStyle.UnitWidth = .abbreviated
-    )
-        -> String
-    {
+        _ seconds: Double, width: Duration.UnitsFormatStyle.UnitWidth = .abbreviated,
+        locale: Locale = .autoupdatingCurrent
+    ) -> String {
         Duration.seconds(seconds.rounded()).formatted(
-            .units(allowed: [.hours, .minutes, .seconds], width: width))
+            .units(allowed: [.hours, .minutes, .seconds], width: width).locale(locale))
     }
 
-    /// "400 m", "1 km", "1.5 km": kilometers from 1000 meters on.
+    /// "400 m", "1 km", "1.5 km": kilometers from 1000 meters on. Always metric.
     static func distance(
-        _ meters: Double, width: Measurement<UnitLength>.FormatStyle.UnitWidth = .abbreviated
+        _ meters: Double, width: Measurement<UnitLength>.FormatStyle.UnitWidth = .abbreviated,
+        locale: Locale = .autoupdatingCurrent
     ) -> String {
         let measurement =
             meters >= 1000
@@ -118,23 +118,28 @@ enum WorkoutFormat {
         return measurement.formatted(
             .measurement(
                 width: width, usage: .asProvided,
-                numberFormatStyle: .number.precision(.fractionLength(0...2))))
+                numberFormatStyle: .number.precision(.fractionLength(0...2))
+            ).locale(locale))
     }
 
-    /// "62.5 kg".
+    /// "62.5 kg". Always kilograms.
     static func weight(
-        _ kilograms: Double, width: Measurement<UnitMass>.FormatStyle.UnitWidth = .abbreviated
+        _ kilograms: Double, width: Measurement<UnitMass>.FormatStyle.UnitWidth = .abbreviated,
+        locale: Locale = .autoupdatingCurrent
     ) -> String {
         Measurement(value: kilograms, unit: UnitMass.kilograms).formatted(
             .measurement(
                 width: width, usage: .asProvided,
-                numberFormatStyle: .number.precision(.fractionLength(0...2))))
+                numberFormatStyle: .number.precision(.fractionLength(0...2))
+            ).locale(locale))
     }
 
     /// "4:05", minutes and seconds of a pace per kilometer.
-    static func paceTime(_ secondsPerKilometer: Double) -> String {
+    static func paceTime(_ secondsPerKilometer: Double, locale: Locale = .autoupdatingCurrent)
+        -> String
+    {
         Duration.seconds(secondsPerKilometer.rounded()).formatted(
-            .time(pattern: .minuteSecond))
+            .time(pattern: .minuteSecond).locale(locale))
     }
 }
 
