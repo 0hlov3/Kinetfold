@@ -70,7 +70,7 @@ interval, and skipped exercises that can be revisited.
 ### Domain logic in plain types
 
 Logic that does not depend on UI, like "which week contains this date", lives in plain
-Swift value types under `Models/` (for example, `TrainingWeek`). They are trivial to unit
+Swift value types under `Models/` (for example, `PlanPattern`). They are trivial to unit
 test and are marked `nonisolated` so they are not tied to the main actor (see Concurrency).
 
 ### Persistence: SwiftData, directly from views
@@ -142,8 +142,27 @@ code. A personal library is small enough for this.
 ### Dependency injection via the SwiftUI environment
 
 There is no DI framework. Dependencies that views need are passed through the SwiftUI
-environment (`@Environment`). `TodayView`, for example, reads the calendar from
-`@Environment(\.calendar)`, so previews and tests can supply a different one.
+environment (`@Environment`). Every view that needs "today", for example, reads
+`@Environment(\.today)` (see below), so previews and tests can supply a different day.
+
+### The current day
+
+What "today" is decides what Today shows, which workouts are missed, and from which day
+plans are reconciled, so the app has exactly one current day. `CurrentDay`, an
+`@Observable` object created once in `KinetfoldApp`, holds it; `RootView` puts it into
+the environment as `\.today` for every tab.
+
+It changes when the next day begins while the app is in the foreground (a task sleeps
+until then), on `UIApplication.significantTimeChangeNotification` (midnight, time zone
+and daylight saving changes, clock changes), on a system time zone change, and when the
+app becomes active. Whenever it changes, and once at launch, `RootView` reconciles every
+active plan (`TrainingPlan.reconcileActivePlans`). A plan that fails is named in an
+alert with "Try Again"; the app and the other plans keep working.
+
+`CurrentDay` takes its clock and time zone as closures, the test seam: unit tests move
+them by hand across midnight and time zones, and Debug builds accept
+`-KinetfoldSimulatedNow <ISO 8601>` so UI tests can start the app a few seconds before
+midnight and watch Today change.
 
 ### Integrations at the edges, introduced when built
 
@@ -178,8 +197,9 @@ All user-facing text goes through `Kinetfold/Resources/Localizable.xcstrings` (S
 Catalog). SwiftUI treats string literals in `Text`, `Label`, `navigationTitle`, and so on
 as localization keys automatically. Model code uses `LocalizedStringResource`. Dates and
 numbers are formatted with `FormatStyle` (`.formatted(...)`), which follows the user's
-locale. For example, the week shown on Today starts on Monday in Germany and on Sunday in
-the US.
+locale and calendar. Stored days stay Gregorian (`LocalDate`) regardless; only their
+display follows the user's settings, and a plan keeps the week start it was created
+with, so a region change never shifts an existing pattern.
 
 ### Platform and deployment target
 

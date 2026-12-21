@@ -1,13 +1,6 @@
 import Foundation
 import SwiftData
 
-/// What a reconciliation changed.
-nonisolated struct ReconciliationSummary: Hashable, Sendable {
-    var created = 0
-    var updated = 0
-    var removed = 0
-}
-
 extension TrainingPlan {
     var startDay: LocalDate? { LocalDate(dayKey: startDayKey) }
     var endDay: LocalDate? { LocalDate(dayKey: endDayKey) }
@@ -154,7 +147,10 @@ extension TrainingPlan {
 
     /// Applies the reconciliation actions. Does not save: callers run it inside
     /// `ModelContext.commit`, so a failure part-way rolls everything back.
-    private func reconcile(
+    ///
+    /// The actions come from `currentPreview`, the same computation a preview shows,
+    /// run against the store as it is now.
+    func reconcile(
         today: LocalDate, now: Date, in context: ModelContext
     ) throws -> ReconciliationSummary {
         guard let pattern else { throw SchedulingError.invalidStoredValue }
@@ -162,35 +158,14 @@ extension TrainingPlan {
         guard issues.isEmpty else { throw SchedulingError.invalidPlan(issues) }
         updatedAt = now
 
-        // Only occurrences generated from the pattern take part; occurrences added by
-        // hand have no entry. An occurrence with an unreadable stored value (for example
-        // a kind written by a newer app version) still takes part, as touched: its key
-        // keeps the occurrence from being created a second time, and being touched, it
-        // is never changed or removed.
-        let generated = (scheduledWorkouts ?? []).filter { $0.sourceEntryID != nil }
-        let existing = generated.compactMap { occurrence -> ExistingOccurrence? in
-            guard let entryID = occurrence.sourceEntryID,
-                let originalDay = occurrence.originalDay ?? occurrence.day
-            else { return nil }
-            let isReadable = occurrence.kind != nil && occurrence.day != nil
-            return ExistingOccurrence(
-                id: occurrence.id, key: OccurrenceKey(entryID: entryID, originalDay: originalDay),
-                day: occurrence.day ?? originalDay, kind: occurrence.kind ?? .workout,
-                orderInDay: occurrence.orderInDay, time: occurrence.time,
-                templateID: occurrence.template?.id ?? occurrence.sourceTemplateID,
-                isUntouched: isReadable && occurrence.isUntouched)
-        }
-        let actions = OccurrenceReconciler.actions(
-            existing: existing, desired: pattern.occurrences(from: today), today: today)
-
-        let templates = Dictionary(
-            (entries ?? []).compactMap(\.template).map { ($0.id, $0) },
-            uniquingKeysWith: { first, _ in first })
+        let templates = templatesByID
+        let preview = currentPreview(
+            desired: isArchived ? [] : pattern.occurrences(from: today), today: today,
+            templates: templates)
         let occurrences = Dictionary(
-            generated.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            generatedOccurrences.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
-        var summary = ReconciliationSummary()
-        for action in actions {
+        for action in preview.reconciliation.actions {
             switch action {
             case .create(let desired):
                 let occurrence = ScheduledWorkout(
@@ -201,21 +176,65 @@ extension TrainingPlan {
                 context.insert(occurrence)
                 occurrence.plan = self
                 try apply(desired, to: occurrence, templates: templates, now: now)
-                summary.created += 1
             case .update(let id, let desired):
                 guard let occurrence = occurrences[id] else { continue }
                 occurrence.kindRaw = desired.kind.rawValue
                 occurrence.orderInDay = desired.orderInDay
                 occurrence.minuteOfDay = desired.time?.minuteOfDay
                 try apply(desired, to: occurrence, templates: templates, now: now)
-                summary.updated += 1
             case .remove(let id):
                 guard let occurrence = occurrences[id] else { continue }
                 context.delete(occurrence)
-                summary.removed += 1
             }
         }
-        return summary
+        return preview.summary
+    }
+
+    /// What reconciling the plan's stored occurrences with `desired` would do.
+    func currentPreview(
+        desired: [DesiredOccurrence], today: LocalDate, templates: [UUID: WorkoutTemplate]
+    ) -> PlanPreview {
+        PlanPreview(
+            desired: desired, existing: existingOccurrences, today: today,
+            unreadableTemplateIDs: Self.unreadableIDs(in: templates))
+    }
+
+    /// The occurrences generated from the pattern. Occurrences added by hand have no
+    /// entry and never take part in reconciliation.
+    private var generatedOccurrences: [ScheduledWorkout] {
+        (scheduledWorkouts ?? []).filter { $0.sourceEntryID != nil }
+    }
+
+    /// The generated occurrences as reconciliation sees them.
+    ///
+    /// An occurrence with an unreadable stored value (for example a kind written by a
+    /// newer app version) still takes part, as touched: its key keeps the occurrence from
+    /// being created a second time, and being touched, it is never changed or removed.
+    private var existingOccurrences: [ExistingOccurrence] {
+        generatedOccurrences.compactMap { occurrence -> ExistingOccurrence? in
+            guard let entryID = occurrence.sourceEntryID,
+                let originalDay = occurrence.originalDay ?? occurrence.day
+            else { return nil }
+            let isReadable = occurrence.kind != nil && occurrence.day != nil
+            return ExistingOccurrence(
+                id: occurrence.id, key: OccurrenceKey(entryID: entryID, originalDay: originalDay),
+                day: occurrence.day ?? originalDay, kind: occurrence.kind ?? .workout,
+                orderInDay: occurrence.orderInDay, time: occurrence.time,
+                templateID: occurrence.template?.id ?? occurrence.sourceTemplateID,
+                isUntouched: isReadable && occurrence.isUntouched,
+                isCancelled: occurrence.planningStatus == .cancelled)
+        }
+    }
+
+    /// The templates the plan's entries use, by ID.
+    var templatesByID: [UUID: WorkoutTemplate] {
+        Dictionary(
+            (entries ?? []).compactMap(\.template).map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first })
+    }
+
+    static func unreadableIDs(in templates: [UUID: WorkoutTemplate]) -> Set<UUID> {
+        Set(templates.values.filter { (try? $0.snapshot()) == nil }.map(\.id))
     }
 
     /// Gives an occurrence the snapshot its slot calls for.

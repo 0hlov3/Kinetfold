@@ -45,11 +45,46 @@ The data model and its rules for every later phase, without UI
 
 ## Phase 4: Training plans and scheduling
 
-- UI for weekly and multi-week plans, several workouts per day, rest days, rescheduling,
-  and "update template only" versus "also update future workouts"
-- The Today view shows the scheduled workouts
-- Reconcile plans when the app becomes active on a new day
-- Mark workouts in the planner and on Today with their activity icon and color
+Delivered in two pull requests, each reviewed on its own.
+
+**Planner foundation and Today** (pull request 1):
+
+- Plan drafts saved in one transaction, with stable entry and occurrence identities;
+  previews computed by the same code as the save
+- Ending, archiving, restoring, and deleting plans, keeping history and the occurrences
+  the user changed
+- Reconciliation that reports occurrences it cannot generate (unreadable templates)
+  instead of failing or overwriting stored snapshots
+- One current day for the whole app, refreshed at midnight, on time zone changes, and
+  when the app becomes active; plans are reconciled at launch and on every new day
+- The Today tab: today's workouts in their planned order, rest days, an empty state with
+  the next workout, and a read-only detail screen
+
+**Training planner and calendar** (pull request 2):
+
+- Calendar tab (renamed from Plans): week and month views, navigation, locale-aware
+  weekday order, the month view on `UICalendarView`
+- Plan list and editor for weekly and multi-week plans, several workouts per day, rest
+  days, and a preview before saving
+- One-off workouts; rescheduling, reordering, replacing, customizing, skipping, and
+  cancelling individual occurrences; reordering marks only the moved workout as
+  changed (see [order within a day](domain-model.md#order-within-a-day))
+- "Update template only" versus "also update future workouts"
+- Activity icons and colors and status indicators in the planner
+
+## Phase 4.1: Calendar reservations and Apple Calendar
+
+Starts after Phase 4 has been reviewed.
+
+- An optional reserved duration (`reservedMinutes`) on plan entries and scheduled
+  workouts: calendar time to block, shown apart from the workout's calculated duration.
+  The first schema migration (`SchemaV2`).
+- Optional export to Apple Calendar (EventKit), only after the user turns it on:
+  single workouts through the system's event editor (no calendar permission needed), and
+  keeping future workouts in a calendar the user picks (full access). Kinetfold stays
+  the source of truth; it never deletes calendars or touches events it did not create,
+  and does not recreate events the user deleted. Links between workouts and events are
+  device-local and are never synced.
 
 ## Phase 5: Doing a workout
 
@@ -68,10 +103,9 @@ The data model and its rules for every later phase, without UI
 Known gaps in what already exists. Fix them in whichever phase touches the area, or when
 they start to matter.
 
-- **Today does not refresh across midnight.** `TodayView` updates its date when the app
-  becomes active again, but not while it stays in the foreground past midnight.
-- **The first weekday comes from the system locale.** The training week starts on Monday
-  or Sunday depending on the region. A user setting may be needed once plans exist.
+- **The first weekday comes from the system locale.** New plans will default to the
+  region's week start; each plan stores its own, so existing plans never shift. A user
+  setting for the calendar's display may still be needed.
 - **VoiceOver has not been verified manually.** The app uses standard controls, custom
   accessibility labels for steps and exercises, and VoiceOver actions for reordering,
   and was checked at the largest Dynamic Type size in screenshots. Nobody has navigated
@@ -121,9 +155,18 @@ Candidates for later phases, not yet scheduled.
 
 ## Later
 
-- Calendar integration (EventKit)
-- Apple Health
-- iCloud sync (CloudKit)
-- Garmin Connect
-- Workout import and export
+Each integration is optional. The local schedule never depends on any of them, on an
+account, or on network access. Nothing for them is built before their milestone: no
+provider abstractions, network services, or backend.
+
+- **FIT files:** export workouts as FIT workout files; import FIT activities as
+  sessions.
+- **Garmin Connect:** send workouts through the official Garmin Connect Training API,
+  then import Garmin activities and match them to scheduled workouts and sessions.
+  Garmin types stay at the boundary; Kinetfold's model remains the source of truth.
+- **Apple Health:** write completed workouts; read activities to match them to
+  scheduled workouts.
+- **iCloud sync (CloudKit):** optional; needs occurrence deduplication and keeps
+  device-local data, such as calendar links, out of sync (see
+  [domain-model.md](domain-model.md#cloudkit-readiness)).
 - iPad layout

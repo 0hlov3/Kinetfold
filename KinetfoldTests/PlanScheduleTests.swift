@@ -286,4 +286,123 @@ struct PlanScheduleTests {
                 == .training(alsoMarkedAsRest: false))
         #expect(DayKind([(.workout, .cancelled)]) == .free)
     }
+
+    // MARK: Unreadable templates
+
+    @Test func workoutsFromUnreadableTemplatesAreReportedNotCreated() {
+        let plan = pattern(
+            from: today, to: Fixture.date(2027, 1, 10),
+            [slot(1, .monday, template: templateA), slot(2, .thursday, template: templateB)])
+        let desired = plan.occurrences(from: today)
+        let result = OccurrenceReconciler.plan(
+            existing: [], desired: desired, today: today, unreadableTemplateIDs: [templateB])
+
+        let created = result.actions.compactMap { action -> UUID? in
+            if case .create(let occurrence) = action { occurrence.templateID } else { nil }
+        }
+        #expect(created.allSatisfy { $0 == templateA })
+        #expect(created.count == desired.count { $0.templateID == templateA })
+        #expect(result.unresolved.count == desired.count { $0.templateID == templateB })
+        #expect(result.unresolved.allSatisfy { $0.reason == .unreadableTemplate(templateB) })
+        // Running it again reports the same and still creates nothing from templateB.
+        #expect(
+            OccurrenceReconciler.plan(
+                existing: [], desired: desired, today: today, unreadableTemplateIDs: [templateB])
+                == result)
+    }
+
+    /// An occurrence with a valid snapshot is never switched to a template that cannot
+    /// be read, and never removed because of one. Changes that keep its template, such
+    /// as a new time, still apply.
+    @Test func existingOccurrencesAreProtectedFromUnreadableTemplates() {
+        let old = pattern(from: today, to: Fixture.date(2027, 1, 10), [slot(1, .thursday)])
+        let stored = old.occurrences(from: today).enumerated().map { existing($1, id: 100 + $0) }
+
+        // The slot switches to template B, which cannot be read.
+        let switched = pattern(
+            from: today, to: Fixture.date(2027, 1, 10), [slot(1, .thursday, template: templateB)])
+        let blocked = OccurrenceReconciler.plan(
+            existing: stored, desired: switched.occurrences(from: today), today: today,
+            unreadableTemplateIDs: [templateB])
+        #expect(blocked.actions.isEmpty)
+        #expect(blocked.unresolved.count == stored.count)
+
+        // The slot keeps template A, which became unreadable, and gets a time.
+        var timed = old
+        timed.slots[0].time = LocalTime(hour: 7, minute: 0)
+        let retimed = OccurrenceReconciler.plan(
+            existing: stored, desired: timed.occurrences(from: today), today: today,
+            unreadableTemplateIDs: [templateA])
+        #expect(retimed.unresolved.isEmpty)
+        #expect(retimed.actions.count == stored.count)
+        #expect(
+            retimed.actions.allSatisfy { if case .update = $0 { true } else { false } })
+
+        // Unchanged pattern, unreadable template: nothing to do, nothing removed.
+        let unchanged = OccurrenceReconciler.plan(
+            existing: stored, desired: old.occurrences(from: today), today: today,
+            unreadableTemplateIDs: [templateA])
+        #expect(unchanged == ReconciliationPlan())
+    }
+
+    // MARK: Previews
+
+    @Test func previewCountsAndKeptOccurrences() {
+        let old = weekly
+        let desired = old.occurrences(from: today)
+        var stored = desired.enumerated().map { existing($1, id: 100 + $0) }
+        stored[0].isUntouched = false  // moved or customized by the user
+        stored[1].isUntouched = false
+        stored[1].isCancelled = true
+
+        // Remove the Thursday slot.
+        var changed = old
+        changed.slots.removeAll { $0.entryID == Fixture.id(2) }
+        let preview = PlanPreview(
+            desired: changed.occurrences(from: today), existing: stored, today: today,
+            unreadableTemplateIDs: [])
+
+        let thursdays = stored.filter { $0.key.entryID == Fixture.id(2) }
+        #expect(preview.summary.removed == thursdays.count { $0.isUntouched })
+        #expect(preview.summary.created == 0)
+        // The touched Thursday is kept; the cancelled one is not listed as scheduled.
+        let keptThursday = thursdays.filter { !$0.isUntouched && !$0.isCancelled }.map(\.id)
+        #expect(preview.keptChangedByUser == keptThursday)
+    }
+
+    // MARK: Day boundaries
+
+    @Test func nextDayStartsAtTheNextLocalMidnight() {
+        let evening = Fixture.instant(2026, 12, 21, 23, 59)
+        #expect(
+            LocalDate.startOfNextDay(after: evening, in: Fixture.berlin)
+                == Fixture.instant(2026, 12, 22, 0))
+        // The night clocks go forward in Berlin (29 March 2026) and back (25 October).
+        for (day, next) in [(28, 29), (24, 25)] {
+            let month = day == 28 ? 3 : 10
+            let start = LocalDate.startOfNextDay(
+                after: Fixture.instant(2026, month, day, 12), in: Fixture.berlin)
+            #expect(start == Fixture.instant(2026, month, next, 0))
+        }
+    }
+
+    /// In Santiago, clocks jump from 00:00 to 01:00 on 6 September 2026: that day has no
+    /// midnight, and the day starts at the first instant that exists.
+    @Test func nextDayStartsEvenWithoutAMidnight() throws {
+        let santiago = try #require(TimeZone(identifier: "America/Santiago"))
+        let evening = Fixture.instant(2026, 9, 5, 22, in: santiago)
+        let start = LocalDate.startOfNextDay(after: evening, in: santiago)
+        #expect(LocalDate(start, in: santiago) == Fixture.date(2026, 9, 6))
+        #expect(LocalDate(start.addingTimeInterval(-1), in: santiago) == Fixture.date(2026, 9, 5))
+    }
+
+    @Test func nextDayAcrossMonthAndYearBoundaries() {
+        for (instant, expected) in [
+            (Fixture.instant(2026, 12, 31, 18), Fixture.instant(2027, 1, 1, 0)),
+            (Fixture.instant(2028, 2, 28, 18), Fixture.instant(2028, 2, 29, 0)),
+            (Fixture.instant(2027, 2, 28, 18), Fixture.instant(2027, 3, 1, 0)),
+        ] {
+            #expect(LocalDate.startOfNextDay(after: instant, in: Fixture.berlin) == expected)
+        }
+    }
 }
