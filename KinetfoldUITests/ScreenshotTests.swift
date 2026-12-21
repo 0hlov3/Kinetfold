@@ -1,0 +1,78 @@
+import XCTest
+
+/// Captures screenshots of the workout screens for review. Skipped in normal test runs.
+///
+/// Run it with environment variables for the test runner (xcodebuild passes variables
+/// prefixed with `TEST_RUNNER_` to it):
+///
+///     TEST_RUNNER_KINETFOLD_SCREENSHOTS=1 \
+///     TEST_RUNNER_KINETFOLD_LANGUAGE=de \
+///     TEST_RUNNER_KINETFOLD_CONTENT_SIZE=UICTContentSizeCategoryAccessibilityXXXL \
+///     xcodebuild test -only-testing:KinetfoldUITests/ScreenshotTests ...
+///
+/// Dark mode follows the simulator: `xcrun simctl ui <device> appearance dark`. The
+/// screenshots are attachments in the result bundle (`xcresulttool export attachments`).
+final class ScreenshotTests: XCTestCase {
+    private var environment: [String: String] { ProcessInfo.processInfo.environment }
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(
+            environment["KINETFOLD_SCREENSHOTS"] != nil, "Screenshots are taken on request only")
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testWorkoutScreens() {
+        let language = environment["KINETFOLD_LANGUAGE"] ?? "en"
+        let region = language == "de" ? "de_DE" : "en_US"
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", region]
+        app.launchArguments += ["-KinetfoldInMemoryStore", "-KinetfoldSampleData"]
+        if let size = environment["KINETFOLD_CONTENT_SIZE"] {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", size]
+        }
+        app.launch()
+
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        XCTAssertTrue(app.staticTexts["Zone 2 Run"].waitForExistence(timeout: 5))
+        capture("1-library")
+
+        openEditor(of: "5 × 1000 m Intervals", app: app, detail: "2-detail-intervals")
+        capture("3-endurance-editor")
+        closeEditor(app)
+
+        openEditor(of: "Full Body", app: app, detail: "4-detail-strength")
+        capture("5-strength-editor")
+        closeEditor(app)
+
+        openEditor(of: "Thursday BodyPump", app: app, detail: nil)
+        capture("6-custom-editor")
+        closeEditor(app)
+    }
+
+    @MainActor
+    private func openEditor(of name: String, app: XCUIApplication, detail: String?) {
+        let row = app.staticTexts[name]
+        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
+        row.tap()
+        let edit = app.buttons["edit-workout"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        if let detail { capture(detail) }
+        edit.tap()
+        XCTAssertTrue(app.buttons["save-workout"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func closeEditor(_ app: XCUIApplication) {
+        app.buttons["cancel-editor"].tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+    }
+
+    @MainActor
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
