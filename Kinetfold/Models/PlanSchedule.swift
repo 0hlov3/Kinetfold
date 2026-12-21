@@ -128,6 +128,29 @@ nonisolated struct ExistingOccurrence: Hashable, Sendable {
     /// Planned, never rescheduled or customized, and never started. Only untouched
     /// occurrences may be changed or removed automatically.
     var isUntouched: Bool
+    /// Cancelled by the user: kept, but no longer on the schedule.
+    var isCancelled = false
+}
+
+/// An occurrence the pattern asks for that reconciliation cannot create or bring up to
+/// date. Nothing is written for it; it is reported instead, and the next reconciliation
+/// tries again.
+nonisolated struct UnresolvedOccurrence: Hashable, Sendable {
+    enum Reason: Hashable, Sendable {
+        /// The slot's template cannot be read (for example, a newer app version wrote
+        /// it), so there is no workout to copy.
+        case unreadableTemplate(UUID)
+    }
+
+    var key: OccurrenceKey
+    var reason: Reason
+}
+
+/// What reconciliation will do: the changes to apply, and the occurrences it cannot
+/// produce.
+nonisolated struct ReconciliationPlan: Hashable, Sendable {
+    var actions: [ReconciliationAction] = []
+    var unresolved: [UnresolvedOccurrence] = []
 }
 
 /// The changes that bring the stored occurrences in line with a plan's pattern.
@@ -177,6 +200,112 @@ nonisolated enum OccurrenceReconciler {
             actions.append(.remove(id: occurrence.id))
         }
         return actions
+    }
+
+    /// The actions of `actions(existing:desired:today:)`, without the ones that would
+    /// need a snapshot of a template that cannot be read.
+    ///
+    /// - A workout that would be created from an unreadable template is not created; it
+    ///   is reported as unresolved.
+    /// - An existing occurrence is never changed to a workout whose template cannot be
+    ///   read: its stored snapshot stays as it is, and it is reported as unresolved.
+    ///   Updates that keep the template (a new time or order) still apply, because they
+    ///   do not touch the snapshot.
+    /// - Nothing is removed because a template cannot be read: a slot whose template is
+    ///   unreadable still asks for its occurrences, so they are never "no longer
+    ///   desired".
+    ///
+    /// Running it again with the same inputs reports the same unresolved occurrences
+    /// and applies nothing new, so it stays idempotent.
+    static func plan(
+        existing: [ExistingOccurrence], desired: [DesiredOccurrence], today: LocalDate,
+        unreadableTemplateIDs: Set<UUID>
+    ) -> ReconciliationPlan {
+        let existingByID = Dictionary(
+            existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        func unreadable(_ occurrence: DesiredOccurrence) -> UUID? {
+            guard occurrence.kind == .workout, let id = occurrence.templateID,
+                unreadableTemplateIDs.contains(id)
+            else { return nil }
+            return id
+        }
+
+        var result = ReconciliationPlan()
+        for action in actions(existing: existing, desired: desired, today: today) {
+            switch action {
+            case .create(let occurrence):
+                if let templateID = unreadable(occurrence) {
+                    result.unresolved.append(
+                        .init(key: occurrence.key, reason: .unreadableTemplate(templateID)))
+                    continue
+                }
+            case .update(let id, let occurrence):
+                if let templateID = unreadable(occurrence), let current = existingByID[id],
+                    current.kind != .workout || current.templateID != templateID
+                {
+                    result.unresolved.append(
+                        .init(key: occurrence.key, reason: .unreadableTemplate(templateID)))
+                    continue
+                }
+            case .remove:
+                break
+            }
+            result.actions.append(action)
+        }
+        return result
+    }
+}
+
+/// What a reconciliation changed, and what it could not produce.
+nonisolated struct ReconciliationSummary: Hashable, Sendable {
+    var created = 0
+    var updated = 0
+    var removed = 0
+    var unresolved: [UnresolvedOccurrence] = []
+}
+
+/// What a plan change would do to the schedule, computed without writing anything. The
+/// save runs the same computation against the store as it is then, so a preview and
+/// the result of saving agree unless the store changed in between.
+nonisolated struct PlanPreview: Hashable, Sendable {
+    /// Every occurrence the pattern asks for from `today` on, in date order.
+    var desired: [DesiredOccurrence]
+    var reconciliation: ReconciliationPlan
+    /// Occurrences from `today` on that do not match the pattern, or that the pattern no
+    /// longer asks for, but stay as they are because the user changed them (moved,
+    /// customized, skipped, or started). Cancelled ones are not listed: they are no
+    /// longer on the schedule.
+    var keptChangedByUser: [UUID]
+
+    init(
+        desired: [DesiredOccurrence], existing: [ExistingOccurrence], today: LocalDate,
+        unreadableTemplateIDs: Set<UUID>
+    ) {
+        self.desired = desired
+        reconciliation = OccurrenceReconciler.plan(
+            existing: existing, desired: desired, today: today,
+            unreadableTemplateIDs: unreadableTemplateIDs)
+        let desiredByKey = Dictionary(
+            desired.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        keptChangedByUser = existing.filter { occurrence in
+            guard !occurrence.isUntouched, !occurrence.isCancelled, occurrence.day >= today
+            else { return false }
+            guard let wanted = desiredByKey[occurrence.key] else { return true }
+            return wanted.kind != occurrence.kind || wanted.orderInDay != occurrence.orderInDay
+                || wanted.time != occurrence.time || wanted.templateID != occurrence.templateID
+        }.map(\.id)
+    }
+
+    var summary: ReconciliationSummary {
+        var summary = ReconciliationSummary(unresolved: reconciliation.unresolved)
+        for action in reconciliation.actions {
+            switch action {
+            case .create: summary.created += 1
+            case .update: summary.updated += 1
+            case .remove: summary.removed += 1
+            }
+        }
+        return summary
     }
 }
 

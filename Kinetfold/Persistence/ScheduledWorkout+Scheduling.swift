@@ -13,6 +13,11 @@ nonisolated enum SchedulingError: Error, Hashable, Sendable {
     /// A stored day or enum value is not valid, so the occurrence is left alone.
     case invalidStoredValue
     case invalidPlan([ValidationIssue])
+    /// A plan draft cannot be saved; nothing was written.
+    case invalidDraft([PlanDraft.Issue])
+    /// The day is not a valid last day for ending the plan early, or the plan has not
+    /// started or has already ended (see `PlanPhase.lastDaysForEnding`).
+    case invalidLastDay
 }
 
 extension ScheduledWorkout {
@@ -28,6 +33,11 @@ extension ScheduledWorkout {
     /// bytes are never replaced because of a decoding error.
     func snapshot() throws(PayloadError) -> WorkoutSnapshot {
         try PayloadCoding.decode(WorkoutSnapshot.self, from: snapshotData)
+    }
+
+    /// Its position within its day; see `DayOrderKey`.
+    var dayOrderKey: DayOrderKey {
+        DayOrderKey(orderInDay: orderInDay, createdAt: createdAt, id: id)
     }
 
     var sessionStatuses: [SessionStatus] {

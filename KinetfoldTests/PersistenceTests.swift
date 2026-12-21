@@ -106,7 +106,31 @@ struct PersistenceTests {
 
     /// A multi-entity operation that fails part-way leaves nothing behind: here the
     /// second template is unreadable, after the first one's occurrences were created.
+    /// A reconciliation that fails after it has created occurrences leaves nothing
+    /// behind: the whole transaction is rolled back.
     @Test func reconciliationFailingPartWayChangesNothing() throws {
+        let good = try WorkoutTemplate.create(Fixture.intervals, now: now, in: context)
+        let plan = try TrainingPlan.create(
+            name: "Plan", from: today, to: Fixture.date(2026, 12, 27), now: now, in: context)
+        try plan.addWorkout(good, on: .monday, today: today, now: now, in: context)
+        #expect(plan.scheduledWorkouts?.count == 1)
+
+        #expect(throws: InjectedFailure()) {
+            try context.commit {
+                plan.endDayKey = 20_270_110
+                let summary = try plan.reconcile(today: today, now: now, in: context)
+                #expect(summary.created == 2)
+                throw InjectedFailure()
+            }
+        }
+        #expect(!context.hasChanges)
+        #expect(plan.endDayKey == 20_261_227)
+        #expect(try store.fetchAll(ScheduledWorkout.self).count == 1)
+    }
+
+    /// A template that cannot be read does not stop the rest of the plan: its workouts
+    /// are reported as unresolved, the others are generated, and nothing is overwritten.
+    @Test func unreadableTemplateDoesNotStopTheRestOfThePlan() throws {
         let good = try WorkoutTemplate.create(Fixture.intervals, now: now, in: context)
         let broken = try WorkoutTemplate.create(Fixture.strength, now: now, in: context)
         let plan = try TrainingPlan.create(
@@ -116,13 +140,14 @@ struct PersistenceTests {
         #expect(plan.scheduledWorkouts?.count == 2)
 
         try context.commit { broken.contentData = Data("corrupt".utf8) }
-        #expect(throws: PayloadError.self) {
-            try plan.changePeriod(
-                from: today, to: Fixture.date(2027, 1, 10), today: today, now: now, in: context)
-        }
-        #expect(!context.hasChanges)
-        #expect(plan.endDayKey == 20_261_227)
-        #expect(try store.fetchAll(ScheduledWorkout.self).count == 2)
+        let summary = try plan.changePeriod(
+            from: today, to: Fixture.date(2027, 1, 10), today: today, now: now, in: context)
+        #expect(summary.created == 2)
+        #expect(summary.unresolved.count == 2)
+        #expect(plan.endDayKey == 20_270_110)
+        #expect(try store.fetchAll(ScheduledWorkout.self).count == 4)
+        #expect(
+            try store.fetchAll(ScheduledWorkout.self).allSatisfy { (try? $0.snapshot()) != nil })
     }
 
     /// Changes pending before an operation (a view edited a field, autosave has not run
