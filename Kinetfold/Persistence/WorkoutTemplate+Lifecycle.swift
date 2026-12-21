@@ -58,9 +58,27 @@ extension WorkoutTemplate {
     ///
     /// Scheduled workouts keep their snapshots and sessions keep theirs; nothing else
     /// changes. Use `updateAndApplyToFutureOccurrences` to also update the schedule.
+    ///
+    /// A definition equal to the stored one changes nothing: the content revision and
+    /// `updatedAt` stay as they are, so saving an editor without changes does not make
+    /// scheduled workouts look outdated.
     func update(to definition: WorkoutSnapshot, now: Date, in context: ModelContext) throws {
         let data = try PayloadCoding.encode(try definition.validated().content)
+        if (try? snapshot()) == definition { return }
         try context.commit { replaceDefinition(definition, contentData: data, now: now) }
+    }
+
+    /// Saves a copy of this template as a new template named `title`.
+    ///
+    /// Steps, repeat blocks, and exercises get new IDs, so the copy shares no element
+    /// identity with the original; `exerciseDefinitionID` is kept, because the exercises
+    /// are the same. Throws, creating nothing, if the content cannot be read.
+    @discardableResult
+    func duplicate(title: String, now: Date, in context: ModelContext) throws -> WorkoutTemplate {
+        var copy = try snapshot()
+        copy.title = title
+        copy.content = copy.content.withFreshIdentifiers()
+        return try Self.create(copy, now: now, in: context)
     }
 
     /// Replaces the definition and applies it to eligible future occurrences, in one
@@ -125,6 +143,30 @@ extension WorkoutTemplate {
             context.delete(self)
             return .deleted
         }
+    }
+
+    /// Hides the template from the active library. Plans and scheduled workouts that use
+    /// it keep working. Does nothing if it is already archived.
+    func archive(now: Date, in context: ModelContext) throws {
+        guard !isArchived else { return }
+        try context.commit {
+            isArchived = true
+            updatedAt = now
+        }
+    }
+
+    /// Returns an archived template to the active library. Does nothing if it is not
+    /// archived.
+    func restore(now: Date, in context: ModelContext) throws {
+        guard isArchived else { return }
+        try context.commit {
+            isArchived = false
+            updatedAt = now
+        }
+    }
+
+    var librarySortKey: LibrarySortKey {
+        LibrarySortKey(name: name, createdAt: createdAt, id: id)
     }
 
     // MARK: Helpers

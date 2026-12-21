@@ -183,7 +183,13 @@ flowchart LR
 
 - Scheduling copies the template into the occurrence (`snapshotData`, with
   `sourceTemplateID` and `sourceTemplateRevision`).
-- **Editing a template changes nothing else** (`WorkoutTemplate.update`).
+- **Editing a template changes nothing else** (`WorkoutTemplate.update`). An update with
+  a definition equal to the stored one is a no-op: `contentRevision` and `updatedAt` stay
+  as they are, so saving an editor without changes does not make scheduled workouts look
+  outdated.
+- **Duplicating** (`WorkoutTemplate.duplicate`) creates a new template from the decoded
+  snapshot. Steps, repeat blocks, and exercises get new IDs; `exerciseDefinitionID` is
+  kept. A template whose content cannot be read is not duplicated.
 - Applying changes is explicit: `applyToFutureOccurrences` or
   `updateAndApplyToFutureOccurrences` (one transaction). It updates occurrences that are
   on or after today, planned, workouts, not customized, have no session, and are older
@@ -355,7 +361,9 @@ different from zero: a planned duration of zero is invalid, an unspecified one i
 | Occurrence | Its sessions are kept. |
 | Session | Nothing else changes. Sessions are only deleted explicitly. |
 
-Archived templates stay usable by the plans that reference them.
+Archived templates stay usable by the plans that reference them. Besides `remove`, the
+library archives and restores templates explicitly (`archive`, `restore`); neither
+changes the content or its revision.
 
 ## Transactions
 
