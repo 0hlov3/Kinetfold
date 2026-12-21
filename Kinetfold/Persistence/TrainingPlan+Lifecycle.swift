@@ -191,10 +191,10 @@ extension TrainingPlan {
 
     /// What ending the plan after `lastDay` would do: which untouched occurrences would
     /// be removed, and which occurrences the user changed would stay
-    /// (`keptChangedByUser`). `nil` if `lastDay` is not allowed (see
-    /// `PlanPhase.lastDaysForEnding`).
+    /// (`keptChangedByUser`). `nil` if the plan is archived or `lastDay` is not allowed
+    /// (see `PlanPhase.lastDaysForEnding`).
     func endingPreview(lastDay: LocalDate, today: LocalDate) -> PlanPreview? {
-        guard let startDay, let endDay, var pattern,
+        guard !isArchived, let startDay, let endDay, var pattern,
             PlanPhase.lastDaysForEnding(startDay: startDay, endDay: endDay, today: today)?
                 .contains(lastDay) == true
         else { return nil }
@@ -207,11 +207,13 @@ extension TrainingPlan {
     ///
     /// Untouched occurrences after it are removed. Past occurrences, and future ones the
     /// user moved, customized, skipped, cancelled, or started, stay. A plan that has not
-    /// started cannot be ended, because no valid period would remain; archive it.
+    /// started cannot be ended, because no valid period would remain; archive it. An
+    /// archived plan cannot be ended either; restore it first.
     @discardableResult
     func end(
         lastDay: LocalDate, today: LocalDate, now: Date, in context: ModelContext
     ) throws -> ReconciliationSummary {
+        guard !isArchived else { throw SchedulingError.planArchived }
         guard let startDay, let endDay else { throw SchedulingError.invalidStoredValue }
         guard
             PlanPhase.lastDaysForEnding(startDay: startDay, endDay: endDay, today: today)?
@@ -220,14 +222,19 @@ extension TrainingPlan {
         return try changePeriod(from: startDay, to: lastDay, today: today, now: now, in: context)
     }
 
-    /// What archiving the plan would do (see `archive`).
-    func archivingPreview(today: LocalDate) -> PlanPreview {
-        currentPreview(desired: [], today: today, templates: templatesByID)
+    /// What archiving the plan would do (see `archive`), or `nil` if it cannot be
+    /// archived today.
+    func archivingPreview(today: LocalDate) -> PlanPreview? {
+        guard !isArchived, phase(today: today)?.allowsArchiving == true else { return nil }
+        return currentPreview(desired: [], today: today, templates: templatesByID)
     }
 
-    /// Archives the plan: it stops scheduling workouts from `today` on and moves out of
-    /// the active plans. Its period stays as it is, so this also works for plans that
-    /// have not started.
+    /// Archives a plan that has not started or has ended: it stops scheduling workouts
+    /// from `today` on and moves out of the active plans. Its period stays as it is, so
+    /// a plan that has not started keeps a valid period.
+    ///
+    /// A plan in progress throws `SchedulingError.planInProgress`: end it first, so
+    /// its period says when it stopped.
     ///
     /// Untouched future occurrences are removed. Past occurrences and their sessions,
     /// and future occurrences the user changed, stay. `restore` brings the plan back.
@@ -236,6 +243,8 @@ extension TrainingPlan {
         -> ReconciliationSummary
     {
         guard !isArchived else { return ReconciliationSummary() }
+        guard let phase = phase(today: today) else { throw SchedulingError.invalidStoredValue }
+        guard phase.allowsArchiving else { throw SchedulingError.planInProgress }
         return try context.commit {
             isArchived = true
             return try reconcile(today: today, now: now, in: context)

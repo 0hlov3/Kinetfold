@@ -357,7 +357,7 @@ struct PlanPersistenceTests {
         #expect(plan.endDayKey == 20_270_117)
         #expect(!context.hasChanges)
 
-        let preview = plan.archivingPreview(today: today)
+        let preview = try #require(plan.archivingPreview(today: today))
         let summary = try plan.archive(today: today, now: now, in: context)
         #expect(summary == preview.summary)
         #expect(summary.removed == 2)
@@ -392,10 +392,133 @@ struct PlanPersistenceTests {
         }
         try attempt.finish(at: now, in: context)
 
+        // A plan in progress is ended first; today's untouched workout goes with it.
+        try plan.end(lastDay: Fixture.date(2026, 12, 20), today: today, now: now, in: context)
         try plan.archive(today: today, now: now, in: context)
         #expect(occurrences(of: plan).count == 2)  // 7 and 14 December
         #expect(past.calendarStatus(today: today) == .completed)
         #expect(occurrences(of: plan)[1].calendarStatus(today: today) == .missed)
+    }
+
+    /// The lifecycle rules hold in the domain operations themselves, not only in the
+    /// controls a screen offers.
+    @Test func aPlanInProgressIsEndedBeforeItIsArchived() throws {
+        var draft = weeklyDraft([.workout(run.id, on: .monday)])
+        draft.startDay = Fixture.date(2026, 12, 7)
+        let plan = try TrainingPlan.save(
+            draft, to: nil, today: Fixture.date(2026, 12, 7), now: now, in: context
+        ).plan
+        let before = occurrences(of: plan).map(\.id)
+
+        #expect(plan.archivingPreview(today: today) == nil)
+        #expect(throws: SchedulingError.planInProgress) {
+            try plan.archive(today: today, now: now, in: context)
+        }
+        #expect(!plan.isArchived)
+        #expect(!context.hasChanges)
+        #expect(occurrences(of: plan).map(\.id) == before)
+
+        try plan.end(lastDay: Fixture.date(2026, 12, 20), today: today, now: now, in: context)
+        #expect(plan.archivingPreview(today: today) != nil)
+        try plan.archive(today: today, now: now, in: context)
+        #expect(plan.isArchived)
+
+        // An archived plan cannot be ended; it is restored first.
+        let earlier = Fixture.date(2026, 12, 14)
+        #expect(plan.endingPreview(lastDay: earlier, today: earlier) == nil)
+        #expect(throws: SchedulingError.planArchived) {
+            try plan.end(lastDay: earlier, today: earlier, now: now, in: context)
+        }
+        #expect(plan.endDayKey == 20_261_220)
+        #expect(!context.hasChanges)
+    }
+
+    /// Archiving and restoring an upcoming plan, also after it would have started:
+    /// every occurrence the user changed stays exactly as it was, nothing is created
+    /// twice, and days already past are not filled in.
+    @Test func archivingAndRestoringKeepsChangedOccurrencesAndCreatesNoDuplicates() throws {
+        var draft = weeklyDraft([
+            .workout(run.id, on: .monday), .workout(lift.id, on: .thursday),
+        ])
+        draft.startDay = Fixture.date(2026, 12, 28)
+        let plan = try TrainingPlan.save(draft, to: nil, today: today, now: now, in: context).plan
+        let all = occurrences(of: plan)  // 28 and 31 Dec, 4, 7, 11, 14 Jan
+        #expect(all.count == 6)
+        try all[0].skip(now: now, in: context)
+        try all[1].reschedule(to: Fixture.date(2027, 1, 2), at: time(9), now: now, in: context)
+        try all[2].customize(Fixture.strength, now: now, in: context)
+        try all[4].cancel(now: now, in: context)
+        let changed = [all[0], all[1], all[2], all[4]]
+        struct State: Equatable {
+            let dayKey: Int, minuteOfDay: Int?, statusRaw: String, snapshotData: Data?
+        }
+        func state(_ o: ScheduledWorkout) -> State {
+            State(
+                dayKey: o.dayKey, minuteOfDay: o.minuteOfDay, statusRaw: o.statusRaw,
+                snapshotData: o.snapshotData)
+        }
+        let changedStates = changed.map(state)
+
+        let archived = try plan.archive(today: today, now: now, in: context)
+        #expect(archived.removed == 2)  // 7 and 14 January
+        #expect(Set(occurrences(of: plan).map(\.id)) == Set(changed.map(\.id)))
+
+        // Restored on 4 January: the plan is now in progress.
+        let later = Fixture.date(2027, 1, 4)
+        let restored = try plan.restore(today: later, now: now, in: context)
+        #expect(restored.created == 2)  // 7 and 14 January again
+        #expect(restored.updated == 0)
+        #expect(restored.removed == 0)
+        let again = try TrainingPlan.reconcileActivePlans(today: later, now: now, in: context)
+        #expect(again.reconciledPlanIDs == [plan.id])
+        #expect(try plan.reconcileOccurrences(today: later, now: now, in: context) == .init())
+
+        let after = occurrences(of: plan)
+        #expect(after.count == 6)
+        let keys = after.map { "\($0.sourceEntryID!)-\($0.originalDayKey)" }
+        #expect(Set(keys).count == keys.count)
+        #expect(changed.map(state) == changedStates)
+        #expect(Set(after.map(\.id)).isSuperset(of: changed.map(\.id)))
+    }
+
+    /// Once an unreadable template can be read again, reconciliation creates the
+    /// occurrences that are missing from today on, and nothing else: existing
+    /// snapshots, changed occurrences, and days already past stay as they are.
+    @Test func aRepairedTemplateGeneratesOnlyMissingEligibleOccurrences() throws {
+        let plan = try TrainingPlan.save(
+            weeklyDraft([.workout(lift.id, on: .monday), .workout(run.id, on: .tuesday)]),
+            to: nil, today: today, now: now, in: context
+        ).plan
+        try makeUnreadable(lift)
+        var draft = try #require(PlanDraft(plan))
+        draft.endDay = Fixture.date(2027, 2, 14)
+        let saved = try TrainingPlan.save(draft, to: plan, today: today, now: now, in: context)
+        #expect(saved.summary.unresolved.count == 4)  // 18 and 25 Jan, 1 and 8 Feb
+
+        let cancelled = try #require(try occurrences(on: Fixture.date(2027, 1, 12)).first)
+        try cancelled.cancel(now: now, in: context)
+        let before = occurrences(of: plan)
+        let snapshots = before.map(\.snapshotData)
+
+        // Repaired on 25 January: the missing Monday on 18 January is already past.
+        try lift.update(to: Fixture.strength, now: now, in: context)
+        let later = Fixture.date(2027, 1, 25)
+        let repaired = try TrainingPlan.reconcileActivePlans(today: later, now: now, in: context)
+        #expect(repaired.failures.isEmpty)
+        #expect(repaired.unresolved.isEmpty)
+
+        let after = occurrences(of: plan)
+        let new = after.filter { !before.map(\.id).contains($0.id) }
+        #expect(new.map(\.dayKey) == [20_270_125, 20_270_201, 20_270_208])
+        #expect(new.allSatisfy { $0.template?.id == lift.id && $0.snapshotData != nil })
+        #expect(before.map { id in after.first { $0.id == id.id }?.snapshotData } == snapshots)
+        #expect(cancelled.planningStatus == .cancelled)
+        #expect(try occurrences(on: Fixture.date(2027, 1, 18)).count == 0)
+        let keys = after.map { "\($0.sourceEntryID!)-\($0.originalDayKey)" }
+        #expect(Set(keys).count == keys.count)
+
+        // Running it again changes nothing.
+        #expect(try plan.reconcileOccurrences(today: later, now: now, in: context) == .init())
     }
 
     @Test func deletingAPlanKeepsSessions() throws {
@@ -445,13 +568,24 @@ struct PlanPersistenceTests {
         #expect(result.failures.isEmpty)
 
         // One plan's stored values become unreadable: it is reported, the other is not
-        // affected.
+        // affected, and its stored workouts stay readable.
+        let otherOccurrences = occurrences(of: other).map(\.id)
         try context.commit { other.weekStartRaw = 0 }
-        let later = try TrainingPlan.reconcileActivePlans(
-            today: Fixture.date(2026, 12, 28), now: now, in: context)
+        let monday = Fixture.date(2026, 12, 28)
+        let later = try TrainingPlan.reconcileActivePlans(today: monday, now: now, in: context)
         #expect(later.reconciledPlanIDs == [first.id])
         #expect(later.failures.map(\.planID) == [other.id])
-        #expect(try occurrences(on: Fixture.date(2026, 12, 28)).count == 2)
+        #expect(!context.hasChanges)
+        #expect(occurrences(of: other).map(\.id) == otherOccurrences)
+        #expect(try occurrences(on: monday).count == 2)
+        #expect(try occurrences(on: monday).allSatisfy { title($0) != nil })
+
+        // The failure is recoverable: once the value is valid again, trying again works.
+        try context.commit { other.weekStartRaw = ISOWeekday.monday.rawValue }
+        let retried = try TrainingPlan.reconcileActivePlans(today: monday, now: now, in: context)
+        #expect(retried.failures.isEmpty)
+        #expect(Set(retried.reconciledPlanIDs) == [first.id, other.id])
+        #expect(occurrences(of: other).map(\.id) == otherOccurrences)
     }
 
     /// The app was not opened for several days: reopening the store and reconciling

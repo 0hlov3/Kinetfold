@@ -19,6 +19,10 @@ nonisolated enum PlanPhase: Hashable, Sendable {
         }
     }
 
+    /// Whether a plan in this phase may be archived. A plan in progress is ended first,
+    /// so that an archived plan's period never reaches past the day it stopped.
+    var allowsArchiving: Bool { self != .current }
+
     /// The last days a plan in progress may be given when the user ends it early.
     ///
     /// The earliest is yesterday, so the period never ends before days that may already

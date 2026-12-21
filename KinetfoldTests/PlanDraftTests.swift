@@ -164,6 +164,9 @@ struct PlanDraftTests {
         #expect(PlanPhase(startDay: start, endDay: end, today: end) == .current)
         #expect(
             PlanPhase(startDay: start, endDay: end, today: Fixture.date(2027, 2, 1)) == .ended)
+        #expect(PlanPhase.upcoming.allowsArchiving)
+        #expect(!PlanPhase.current.allowsArchiving)
+        #expect(PlanPhase.ended.allowsArchiving)
     }
 
     @Test func lastDaysForEndingKeepThePeriodValid() {

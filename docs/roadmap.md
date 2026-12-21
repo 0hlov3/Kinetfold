@@ -67,7 +67,8 @@ Delivered in two pull requests, each reviewed on its own.
 - Plan list and editor for weekly and multi-week plans, several workouts per day, rest
   days, and a preview before saving
 - One-off workouts; rescheduling, reordering, replacing, customizing, skipping, and
-  cancelling individual occurrences
+  cancelling individual occurrences; reordering marks only the moved workout as
+  changed (see [order within a day](domain-model.md#order-within-a-day))
 - "Update template only" versus "also update future workouts"
 - Activity icons and colors and status indicators in the planner
 

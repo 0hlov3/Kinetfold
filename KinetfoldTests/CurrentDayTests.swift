@@ -69,7 +69,11 @@ struct CurrentDayTests {
 
         let task = Task { await currentDay.followDayChanges() }
         defer { task.cancel() }
-        for _ in 0..<50 where currentDay.today == Fixture.date(2026, 12, 21) {
+        // The change is due after about 1.5 seconds. The deadline is generous because
+        // tests run in parallel and can delay the loop; it returns as soon as the day
+        // changes.
+        let deadline = ContinuousClock.now + .seconds(30)
+        while currentDay.today == Fixture.date(2026, 12, 21), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(100))
         }
         #expect(currentDay.today == Fixture.date(2026, 12, 22))

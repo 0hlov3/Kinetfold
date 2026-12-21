@@ -271,6 +271,46 @@ themselves: a plan slot's order is its position in the draft, and
 by hand go after the ones already on the day. An occurrence the user moved is
 rescheduled (touched), so reconciliation keeps its position.
 
+#### Planned for reordering (M4, not implemented)
+
+Today, reconciliation compares an untouched occurrence's `orderInDay` with its slot's
+position. If a reorder renumbered the whole day, every renumbered neighbor would have to
+be marked rescheduled to keep its new value, which would stop later plan changes (time,
+template, removal) from reaching it. The plan for M4, without schema changes:
+
+1. **Only the moved occurrence becomes rescheduled.** It gets a value between its new
+   neighbors; nothing else on the day changes.
+2. **Spaced values.** New values are spaced by 1024: plan slots generate
+   `position × 1024`, workouts added by hand go 1024 after the last one, a move takes
+   the midpoint of its neighbors, and a move to the top or bottom goes 1024 before the
+   first or after the last. Values are `Int` and may be negative.
+3. **No gap left.** After about ten moves into the same gap, the neighbors' values are
+   adjacent. The day is then renumbered (`index × 1024`, in its displayed order) in the
+   same transaction as the move. Renumbering keeps the displayed order, and is not a
+   user decision about the other occurrences, so it marks none of them rescheduled.
+4. **Reconciliation compares relative order, not values.** For this to be safe,
+   reconciliation changes: a plan's untouched occurrences on a day match the pattern
+   when they are in the order of their slots, whatever their values. Only when the
+   user reorders the slots in the plan editor are they out of order; reconciliation
+   then permutes the values those occurrences already have into slot order, so they
+   keep their places relative to other plans' workouts and workouts added by hand.
+   Time and template updates still reach renumbered neighbors, because they stay
+   untouched.
+5. **Several plans on one day.** Each plan only orders its own occurrences, so plans
+   never fight over a day. Equal values (two plans' first slots) are ordered by
+   creation, then ID (`DayOrderKey`), the same on every launch; the first reorder or
+   renumber on that day turns the displayed order into explicit values. Without rule 4,
+   inserting between two equal values from different plans would be impossible without
+   changing, and freezing, one of them.
+6. **Deterministic and persistent.** The order is the stored values plus `DayOrderKey`;
+   nothing depends on fetch order, and restarts and reconciliation keep it.
+
+Existing stored values (`0, 1, 2, …`) need no migration: rule 3 renumbers a day the
+first time a move needs a gap there. Tests to add with M4: repeated moves into one gap
+until renumbering, moves across two plans' equal values, restart, reconciliation after
+moves (no neighbor rescheduled, a later time or template change still reaches them), a
+slot reorder in the editor after manual moves, and explicit sort by time.
+
 ### Plan lifecycle
 
 `PlanPhase` tells upcoming, current, and ended plans apart. The UI prefers ending and
@@ -278,9 +318,9 @@ archiving over deleting.
 
 | Operation | Effect |
 | --- | --- |
-| `end(lastDay:)` | Only for a plan in progress. The last day is between yesterday (or the start day, if later) and the current end, so the period stays valid. Untouched occurrences after it are removed; past ones and the ones the user changed stay (`endingPreview` lists them). |
-| `archive` | Any plan, including one that has not started: its period stays as it is, and it stops scheduling from today on. Untouched future occurrences are removed; history and the occurrences the user changed stay (`archivingPreview`). Daily reconciliation skips archived plans. |
-| `restore` | Schedules an archived plan's workouts again from today on; occurrences that still exist are not created twice. |
+| `end(lastDay:)` | Only for a plan in progress that is not archived (`planArchived` otherwise). The last day is between yesterday (or the start day, if later) and the current end, so the period stays valid. Untouched occurrences after it are removed; past ones and the ones the user changed stay (`endingPreview` lists them). |
+| `archive` | A plan that has not started or has ended. A plan in progress throws `planInProgress`: it is ended first, so an archived plan's period never reaches past the day it stopped. The period stays as it is (a plan that has not started keeps a valid one), and the plan stops scheduling from today on. Untouched future occurrences are removed; history and the occurrences the user changed stay (`archivingPreview`). Daily reconciliation skips archived plans. |
+| `restore` | Schedules an archived plan's workouts again from today on; occurrences that still exist, including the ones the user changed, are kept as they are and not created twice, and days already past are not filled in. |
 | `delete` | Permanent: the plan, its entries, and all its occurrences, past ones included. Sessions stay. |
 
 ### When reconciliation runs

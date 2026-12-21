@@ -18,6 +18,10 @@ nonisolated enum SchedulingError: Error, Hashable, Sendable {
     /// The day is not a valid last day for ending the plan early, or the plan has not
     /// started or has already ended (see `PlanPhase.lastDaysForEnding`).
     case invalidLastDay
+    /// The plan is in progress, so it cannot be archived: end it first.
+    case planInProgress
+    /// The plan is archived, so it cannot be ended: restore it first.
+    case planArchived
 }
 
 extension ScheduledWorkout {
