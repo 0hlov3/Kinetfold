@@ -49,6 +49,9 @@ Before reporting work as done, run `make lint build release-build test` (and
 - Concurrency: the app target uses main-actor default isolation and approachable
   concurrency. Do not silence diagnostics with `@unchecked Sendable` or
   `nonisolated(unsafe)` without a comment explaining why.
+- Beta testers have real data since 0.1.0. Never change `SchemaV1` or a payload format
+  in place: add `SchemaV2` with a migration stage, or a new payload format version that
+  still reads the old one, with a test that opens data written by the previous build.
 - SwiftData models must stay CloudKit-compatible: optional or defaulted properties, no
   unique constraints, optional relationships.
 - Every user-facing string goes in `Kinetfold/Resources/Localizable.xcstrings` with a

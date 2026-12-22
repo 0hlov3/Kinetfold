@@ -22,11 +22,15 @@ nonisolated enum StoreLocation: Hashable, Sendable {
         arguments: [String] = ProcessInfo.processInfo.arguments,
         environment: [String: String] = ProcessInfo.processInfo.environment
     ) -> StoreLocation {
-        let isTestHost =
-            environment["XCTestConfigurationFilePath"] != nil
-            || environment["XCTestBundlePath"] != nil
-            || environment["XCTestSessionIdentifier"] != nil
-        if isTestHost || arguments.contains(inMemoryArgument) { return .inMemory }
+        // Tests and UI tests only run Debug builds. A Release build (TestFlight, App
+        // Store) always opens the user's store, whatever its launch arguments say.
+        #if DEBUG
+            let isTestHost =
+                environment["XCTestConfigurationFilePath"] != nil
+                || environment["XCTestBundlePath"] != nil
+                || environment["XCTestSessionIdentifier"] != nil
+            if isTestHost || arguments.contains(inMemoryArgument) { return .inMemory }
+        #endif
         return .applicationDefault
     }
 }

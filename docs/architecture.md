@@ -95,7 +95,9 @@ trade-off and the format rules.
 
 **Schema versioning.** The models live in `SchemaV1: VersionedSchema`, with a
 `SchemaMigrationPlan` from the first release. Top-level type aliases point at the current
-version.
+version. Since the first TestFlight beta (0.1.0), testers keep real data in this schema:
+every change must migrate it without loss (see
+[releasing.md](releasing.md#schema-and-format-changes)).
 
 **CloudKit readiness.** Models follow CloudKit's constraints from the start, so iCloud
 sync can be turned on later without migrating data:
