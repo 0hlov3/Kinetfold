@@ -11,6 +11,9 @@ struct WorkoutEditor: View {
     enum Mode {
         case create
         case edit(WorkoutTemplate)
+        /// One scheduled workout, for its day only. The template and the plan stay as
+        /// they are.
+        case occurrence(ScheduledWorkout)
     }
 
     private let mode: Mode
@@ -24,12 +27,14 @@ struct WorkoutEditor: View {
     @State private var confirmsDiscard = false
     @State private var pendingContentKind: ContentKind?
     @State private var saveError: SaveError?
+    @State private var pendingUpdate: PendingTemplateUpdate?
     @State private var exerciseRequest: ExerciseEditRequest?
     @State private var stepRequest: StepEditRequest?
     @FocusState private var focus: EditorFocus?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.today) private var today
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -64,16 +69,14 @@ struct WorkoutEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                if case .occurrence(let occurrence) = mode { occurrenceNote(occurrence) }
                 if !issues.isEmpty { issuesSection }
                 detailsSection
                 contentSections
                 notesSection
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(
-                isCreating
-                    ? Text(draft.activity.newWorkoutTitle) : Text("Edit Workout")
-            )
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -122,6 +125,16 @@ struct WorkoutEditor: View {
             } message: { error in
                 Text(WorkoutErrorText.message(for: error.error))
             }
+            .templateUpdateChoice($pendingUpdate) { update in
+                commit {
+                    try update.template.update(to: update.snapshot, now: .now, in: modelContext)
+                }
+            } withScheduled: { update in
+                commit {
+                    try update.template.updateAndApplyToFutureOccurrences(
+                        update.snapshot, today: today, now: .now, in: modelContext)
+                }
+            }
             .confirmationDialog(
                 "Change the content type?", isPresented: .present($pendingContentKind),
                 titleVisibility: .visible, presenting: pendingContentKind
@@ -142,7 +155,30 @@ struct WorkoutEditor: View {
         }
     }
 
+    private var title: Text {
+        switch mode {
+        case .create: Text(draft.activity.newWorkoutTitle)
+        case .edit: Text("Edit Workout")
+        case .occurrence: Text("Edit for This Day")
+        }
+    }
+
     // MARK: Sections
+
+    private func occurrenceNote(_ occurrence: ScheduledWorkout) -> some View {
+        Section {
+            Label {
+                if let day = occurrence.day {
+                    Text(
+                        "Changes apply only to this workout on \(day.formatted(.dateTime.weekday(.wide).month(.wide).day())). The workout in your library and the plan stay as they are."
+                    )
+                }
+            } icon: {
+                Image(systemName: "calendar.badge.exclamationmark")
+            }
+            .font(.subheadline)
+        }
+    }
 
     private var issuesSection: some View {
         Section {
@@ -329,10 +365,31 @@ struct WorkoutEditor: View {
             case .create:
                 try WorkoutTemplate.create(snapshot, now: .now, in: modelContext)
             case .edit(let template):
-                // Only the template changes. Scheduled workouts keep their snapshots;
-                // applying the change to them is a separate, explicit action (Phase 4).
+                // Scheduled workouts keep their own copy. If future ones use this
+                // template, the user chooses whether they get the new version too.
+                let impact = template.updateImpact(from: today, afterEditing: true)
+                if hasChanges, impact.updated > 0 {
+                    pendingUpdate = PendingTemplateUpdate(
+                        template: template, snapshot: snapshot, impact: impact)
+                    return
+                }
                 try template.update(to: snapshot, now: .now, in: modelContext)
+            case .occurrence(let occurrence):
+                // Saving without changes does not mark the workout as changed.
+                if hasChanges {
+                    try occurrence.customize(snapshot, now: .now, in: modelContext)
+                }
             }
+            dismiss()
+        } catch {
+            saveError = SaveError(error: error)
+        }
+    }
+
+    /// Saves the chosen way and closes the editor, or reports the error.
+    private func commit(_ save: () throws -> Void) {
+        do {
+            try save()
             dismiss()
         } catch {
             saveError = SaveError(error: error)
@@ -366,6 +423,9 @@ extension Binding where Value == Bool {
     WorkoutEditor(mode: .create, workout: .starter(for: .running))
 }
 
-#Preview("Custom activity", traits: .sampleData) {
-    WorkoutEditor(mode: .create, workout: SampleWorkouts.bodyPump)
-}
+// The sample data exists only in Debug builds (SampleWorkouts.swift).
+#if DEBUG
+    #Preview("Custom activity", traits: .sampleData) {
+        WorkoutEditor(mode: .create, workout: SampleWorkouts.bodyPump)
+    }
+#endif

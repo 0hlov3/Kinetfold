@@ -70,16 +70,28 @@ nonisolated struct PlanPattern: Hashable, Sendable {
         return issues
     }
 
-    /// Every occurrence the pattern produces on or after `firstDay`, in date order.
+    /// Every occurrence the pattern produces on or after `firstDay`, in date order and
+    /// slot order. An occurrence's `orderInDay` is its slot's position among the slots
+    /// of its day, times `DayOrdering.spacing`.
     func occurrences(from firstDay: LocalDate) -> [DesiredOccurrence] {
         guard validate().isEmpty else { return [] }
         let first = max(firstDay, startDay)
         guard first <= endDay else { return [] }
 
-        // Group slots by (week, weekday) once instead of scanning them for every day.
+        // Group slots by (week, weekday) once instead of scanning them for every day,
+        // in slot order. A slot's value is its position, spaced (`DayOrdering`).
         var slotsByDay: [Int: [Slot]] = [:]
         for slot in slots where slot.kind == .rest || slot.templateID != nil {
             slotsByDay[slot.weekIndex * 7 + slot.weekday.rawValue, default: []].append(slot)
+        }
+        for (key, daySlots) in slotsByDay {
+            slotsByDay[key] = daySlots.sorted {
+                ($0.orderInDay, $0.entryID.uuidString) < ($1.orderInDay, $1.entryID.uuidString)
+            }.enumerated().map { position, slot in
+                var spaced = slot
+                spaced.orderInDay = position * DayOrdering.spacing
+                return spaced
+            }
         }
 
         var result: [DesiredOccurrence] = []
@@ -171,6 +183,9 @@ nonisolated enum OccurrenceReconciler {
     ///   happened to the existing one (rescheduled, skipped, cancelled, completed).
     /// - Only untouched occurrences are updated or removed.
     /// - Occurrences that do not come from the pattern (added by hand) are ignored.
+    /// - Order is relative: untouched occurrences keep their `orderInDay` values while
+    ///   they are in the order of their slots (`DayOrdering.slotOrders`). Moving another
+    ///   workout between them, or renumbering the day, does not make them out of date.
     static func actions(
         existing: [ExistingOccurrence], desired: [DesiredOccurrence], today: LocalDate
     ) -> [ReconciliationAction] {
@@ -179,9 +194,11 @@ nonisolated enum OccurrenceReconciler {
             existingByKey[occurrence.key] = occurrence
         }
         let desiredKeys = Set(desired.map(\.key))
+        let orders = orders(of: desired.filter { $0.day >= today }, existing: existingByKey)
 
         var actions: [ReconciliationAction] = []
-        for occurrence in desired where occurrence.day >= today {
+        for var occurrence in desired where occurrence.day >= today {
+            occurrence.orderInDay = orders[occurrence.key] ?? occurrence.orderInDay
             guard let current = existingByKey[occurrence.key] else {
                 actions.append(.create(occurrence))
                 continue
@@ -200,6 +217,26 @@ nonisolated enum OccurrenceReconciler {
             actions.append(.remove(id: occurrence.id))
         }
         return actions
+    }
+
+    /// The `orderInDay` of each desired occurrence that reconciliation may create or
+    /// change: the untouched existing ones and the missing ones, day by day, in slot
+    /// order. Occurrences the user changed are not part of it; they keep their values.
+    private static func orders(
+        of desired: [DesiredOccurrence], existing: [OccurrenceKey: ExistingOccurrence]
+    ) -> [OccurrenceKey: Int] {
+        var result: [OccurrenceKey: Int] = [:]
+        // `desired` is sorted by day, then slot order.
+        for (_, day) in Dictionary(grouping: desired, by: \.day) {
+            let managed = day.sorted { $0.orderInDay < $1.orderInDay }.filter { occurrence in
+                existing[occurrence.key].map(\.isUntouched) ?? true
+            }
+            let values = DayOrdering.slotOrders(
+                existing: managed.map { existing[$0.key]?.orderInDay },
+                fallback: managed.map(\.orderInDay))
+            for (occurrence, value) in zip(managed, values) { result[occurrence.key] = value }
+        }
+        return result
     }
 
     /// The actions of `actions(existing:desired:today:)`, without the ones that would
@@ -274,7 +311,8 @@ nonisolated struct PlanPreview: Hashable, Sendable {
     /// Occurrences from `today` on that do not match the pattern, or that the pattern no
     /// longer asks for, but stay as they are because the user changed them (moved,
     /// customized, skipped, or started). Cancelled ones are not listed: they are no
-    /// longer on the schedule.
+    /// longer on the schedule. Order within the day is not compared: it is relative, and
+    /// the user may have arranged the day.
     var keptChangedByUser: [UUID]
 
     init(
@@ -291,7 +329,7 @@ nonisolated struct PlanPreview: Hashable, Sendable {
             guard !occurrence.isUntouched, !occurrence.isCancelled, occurrence.day >= today
             else { return false }
             guard let wanted = desiredByKey[occurrence.key] else { return true }
-            return wanted.kind != occurrence.kind || wanted.orderInDay != occurrence.orderInDay
+            return wanted.day != occurrence.day || wanted.kind != occurrence.kind
                 || wanted.time != occurrence.time || wanted.templateID != occurrence.templateID
         }.map(\.id)
     }

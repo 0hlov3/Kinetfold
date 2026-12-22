@@ -97,6 +97,16 @@ nonisolated struct PlanDraft: Hashable, Sendable {
 
     // MARK: Slots
 
+    /// Changes how many weeks the cycle repeats. Shortening it removes the slots of the
+    /// weeks that no longer exist, from the draft only; nothing is stored until saved.
+    mutating func setCycleLength(_ weeks: Int) {
+        let length = min(
+            max(weeks, PlanPattern.cycleLengthInWeeks.lowerBound),
+            PlanPattern.cycleLengthInWeeks.upperBound)
+        cycleLengthInWeeks = length
+        slots.removeAll { $0.weekIndex >= length }
+    }
+
     /// The slots of one day of the cycle, in order.
     func slots(weekIndex: Int, weekday: ISOWeekday) -> [Slot] {
         slots.filter { $0.weekIndex == weekIndex && $0.weekday == weekday }

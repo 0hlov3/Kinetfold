@@ -63,7 +63,7 @@ struct RootView: View {
     private func content(for tab: AppTab) -> some View {
         switch tab {
         case .today: TodayView()
-        case .plans: PlansView()
+        case .calendar: CalendarView()
         case .workouts: WorkoutsView()
         case .history: HistoryView()
         }

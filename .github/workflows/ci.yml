@@ -53,6 +53,11 @@ jobs:
       - name: Build
         run: make build
 
+      # Unsigned, for any device: no simulator, certificates, or secrets. Runs while
+      # the simulator is still booting.
+      - name: Release build (unsigned)
+        run: make release-build
+
       - name: Wait for simulator
         run: xcrun simctl bootstatus "${DESTINATION##*id=}" -b
 

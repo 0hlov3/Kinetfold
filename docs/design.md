@@ -2,8 +2,8 @@
 
 Kinetfold should look and behave like an app Apple could have shipped: native
 components, native navigation, and system styling. This document records the
-conventions the existing screens follow, so new screens (plans, Today, History) match
-them. It describes what is built, not a design system: there are no custom themes,
+conventions the existing screens follow, so new screens (History, workout execution)
+match them. It describes what is built, not a design system: there are no custom themes,
 tokens, or component libraries, and there should not be.
 
 ## Principles
@@ -33,8 +33,10 @@ tokens, or component libraries, and there should not be.
 
 ## Navigation
 
-- Four tabs in a native `TabView`: Today, Plans, Workouts, History. Each tab has its own
-  `NavigationStack`.
+- Four tabs in a native `TabView`: Today, Calendar, Workouts, History. Each tab has its
+  own `NavigationStack`. Training plans live one level below the calendar (the
+  "Training Plans" toolbar button), because the calendar is where the schedule they
+  produce is seen.
 - **Push for viewing, sheet for editing.** Details are pushed onto the stack. Editors
   are sheets with Cancel (`.cancellationAction`) and Save or Done
   (`.confirmationAction`), and an inline title. Nested editors (a step, an exercise)
@@ -88,9 +90,9 @@ Each activity has a color, defined once in
 - **Color never stands alone.** It tints the activity's icon, and the activity's name
   is always shown as text next to it. Someone who cannot tell green from orange loses
   nothing.
-- **Use it for activity indicators only**: the icon in a workout row and in a
-  scheduled workout row (Today); later the marker of a workout in the planner and in
-  History. Do not use it for
+- **Use it for activity indicators only**: the icon in a workout row, in a scheduled
+  workout row (Today, the calendar, plan screens), and the dots in the month view; later
+  in History. Do not use it for
   backgrounds, text, or buttons, and do not change the accent color.
 - **Presentation only.** `ActivityKind` in `Models/` knows nothing about SwiftUI, and
   colors are never stored.
@@ -103,7 +105,7 @@ Each activity has a color, defined once in
 
 ### Scheduled workouts and status
 
-A scheduled workout row (`ScheduledWorkoutRow`, shared by Today and later the calendar)
+A scheduled workout row (`ScheduledWorkoutRow`, shared by Today and the calendar)
 shows the title in `.body`, then "time · activity · summary" in `.subheadline`
 `.secondary`, then the status. The status is always a symbol together with a word, in
 `.secondary`, so it never relies on color and never competes with the activity colors:
@@ -121,7 +123,33 @@ shows the title in `.body`, then "time · activity · summary" in `.subheadline`
 Rows are listed in the day's order (`orderInDay`), never re-sorted by time. A **rest
 day** (planned rest, `moon.zzz`) and a **free day** (nothing scheduled) are different
 states with different texts; Today shows the next workout in both. Cancelled
-occurrences are not shown on Today.
+occurrences are not shown on Today, and in the calendar only when "Show Cancelled
+Workouts" is on.
+
+### Calendar and plans
+
+- **Week view first.** A list of the seven days of the week, in the region's weekday
+  order, each a section with its rows; it carries all the information in text. The
+  month view is `UICalendarView` (wrapped in `UIViewRepresentable`) with up to three
+  activity-colored dots per day, or `moon.zzz` for a rest day, and the selected day's
+  list below it.
+- **The month view's dots are not read by VoiceOver** (`UICalendarView` does not expose
+  decorations). Choosing a day announces what is planned, and the day's list below
+  says the same in words; the week view is the accessible overview.
+- **A day and a pattern are edited in different places.** Actions on a calendar row or
+  a workout's detail screen change that day only, and say so ("Edit for This Day",
+  "Only this workout moves"). The plan's own screens change the pattern; the detail
+  screen links to the plan.
+- **Row actions without gestures.** Calendar rows swipe to skip (leading, orange) and
+  cancel (trailing, destructive). The same actions, and moving up and down within the
+  day, are VoiceOver actions and context menu items, and every action is also in the
+  detail screen's menu. Cancelling asks first, because it is final; skipping is undone
+  with "Undo Skip".
+- **Plan changes show their effect first.** The editor's preview, ending, and
+  archiving list how many workouts are scheduled, updated, or removed, which stay
+  because the user changed them, and which cannot be scheduled.
+- **A plan's week start belongs to the plan.** New plans take the region's first
+  weekday; changing the region later never shifts an existing plan.
 
 ## SF Symbols
 
@@ -129,6 +157,29 @@ Icons are SF Symbols, sized by the surrounding text style. Activities use the
 `figure.*` family above; the tab bar uses one symbol per tab (`AppTab.systemImage`).
 Symbols in buttons and menus always come with a text label; icon-only toolbar buttons
 have an accessibility label.
+
+## Branding
+
+The brand mark is a folded **K** in a blue-to-green gradient. It exists in exactly two
+places: the app icon and the repository's documentation. It is not part of the app's
+interface.
+
+- **App icon**: `Kinetfold/Resources/Assets.xcassets/AppIcon.appiconset`, a single
+  1024 × 1024 icon in three appearances, as iOS 18 and later expect:
+  - *Any* (`AppIcon.png`): the emblem on a dark navy background, opaque sRGB.
+  - *Dark* (`AppIcon-Dark.png`): the emblem alone on a transparent background; the
+    system draws the dark background.
+  - *Tinted* (`AppIcon-Tinted.png`): the same shape in grayscale; the system applies
+    the user's tint.
+
+  Do not round the corners or add a shadow: iOS applies its own mask. Replace all three
+  files together, at 1024 × 1024, and keep `Contents.json` as Xcode writes it.
+- **Logo**: `docs/branding/Kinetfold-Logo.svg` is the editable source;
+  `docs/branding/Kinetfold-Logo.png` is a 1024 × 1024 transparent rendering for places
+  that cannot show SVG. Use them in documentation only.
+- **The brand colors are not interface colors.** Screens keep the system accent color
+  and the activity colors above; the gradient never tints buttons, text, or
+  backgrounds, and there is no launch-screen logo or in-app wordmark.
 
 ## Light and dark appearance
 
@@ -145,12 +196,19 @@ colors are used. Check new screens in both (the screenshot test takes both, see
   - Duration fields stack minutes and seconds vertically.
   - Segmented pickers become menus.
   - Scheduled workout rows drop the activity icon; Today's date is abbreviated.
+  - The calendar's Week/Month picker becomes a menu.
   - Empty states scroll when they are taller than the screen, so their actions stay
     reachable above the tab bar (a UI test checks this on Today).
 - Long values in single-line fields may truncate there, as in system apps.
 - Every control has a VoiceOver label. Rows combine their texts into one element and
   offer reordering and deletion as VoiceOver actions (`rowActions`).
-- Hit targets are standard controls or full-width rows.
+- Hit targets are standard controls or full-width rows; an icon-only button in a row
+  gets at least 44 × 44 pt (the week navigation chevrons).
+- `AccessibilityAuditUITests` runs Xcode's accessibility audit on the calendar and plan
+  screens for element descriptions, hit regions, and traits. It excludes contrast and
+  Dynamic Type, which flag the system styles this design uses on purpose, and it does
+  not cover Today, the library, or the editors; check those at the largest text size in
+  screenshots and with VoiceOver.
 - Number fields use a numeric keyboard with a Done button to dismiss it.
 
 ## Localization

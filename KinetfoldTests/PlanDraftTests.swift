@@ -54,6 +54,36 @@ struct PlanDraftTests {
         #expect(orders[tuesday.id] == 0)
     }
 
+    /// Shortening the cycle drops the weeks that no longer exist, from the draft only;
+    /// lengthening it adds empty weeks. The length stays within 1 to 52 weeks.
+    @Test func changingTheCycleLength() {
+        var plan = draft([
+            .workout(run, weekIndex: 0, on: .monday), .workout(lift, weekIndex: 1, on: .monday),
+            .workout(run, weekIndex: 2, on: .friday),
+        ])
+        plan.setCycleLength(3)
+        #expect(plan.slots.count == 3)
+        plan.setCycleLength(2)
+        #expect(plan.cycleLengthInWeeks == 2)
+        #expect(plan.slots.map(\.weekIndex) == [0, 1])
+        plan.setCycleLength(0)
+        #expect(plan.cycleLengthInWeeks == 1)
+        #expect(plan.slots.map(\.templateID) == [run])
+        plan.setCycleLength(99)
+        #expect(plan.cycleLengthInWeeks == 52)
+        #expect(plan.pattern.validate().isEmpty)
+    }
+
+    @Test func weeksStartOnTheirFirstDay() {
+        #expect(ISOWeekday.monday.week.first == .monday)
+        #expect(
+            ISOWeekday.sunday.week == [
+                .sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday,
+            ])
+        #expect(ISOWeekday.monday.name(in: Locale(identifier: "de_DE")) == "Montag")
+        #expect(ISOWeekday.sunday.name(in: Locale(identifier: "en_US")) == "Sunday")
+    }
+
     @Test func movingASlotOnlyReordersItsDay() {
         let a = PlanDraft.Slot.workout(run, on: .monday, id: Fixture.id(10))
         let b = PlanDraft.Slot.workout(lift, on: .monday, id: Fixture.id(11))

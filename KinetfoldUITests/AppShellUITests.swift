@@ -18,7 +18,7 @@ final class AppShellUITests: XCTestCase {
         app.launchArguments += ["-KinetfoldInMemoryStore"]
         app.launch()
 
-        for title in ["Plans", "Workouts", "History", "Today"] {
+        for title in ["Calendar", "Workouts", "History", "Today"] {
             let tabButton = app.tabBars.buttons[title]
             XCTAssertTrue(tabButton.waitForExistence(timeout: 5), "Missing tab \(title)")
             tabButton.tap()

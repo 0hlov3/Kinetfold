@@ -195,8 +195,16 @@ flowchart LR
   on or after today, planned, workouts, not customized, have no session, and are older
   than the template's `contentRevision`. Rescheduled occurrences are still eligible:
   moving a workout does not change its content.
+  Before the user chooses, `updateImpact(from:afterEditing:)` counts the future
+  occurrences the update would reach and the ones it leaves alone (customized, started,
+  skipped, unreadable), with the same rules; the workout editor shows the choice
+  "Update Template Only" or "Update Template and N Scheduled Workouts", and the
+  workout's menu can apply a template-only edit later.
 - Customizing an occurrence (`ScheduledWorkout.customize`) sets `isCustomized`; template
-  changes no longer apply to it.
+  changes no longer apply to it. Replacing an occurrence's workout with another template
+  (`ScheduledWorkout.replace(with:)`) does the same for an occurrence from a plan, so the
+  plan does not put its own workout back; one added by hand simply follows its new
+  template.
 - Starting a session copies the occurrence's snapshot, or the template's for an ad hoc
   session. That copy never changes. History never reads a template.
 
@@ -271,45 +279,43 @@ themselves: a plan slot's order is its position in the draft, and
 by hand go after the ones already on the day. An occurrence the user moved is
 rescheduled (touched), so reconciliation keeps its position.
 
-#### Planned for reordering (M4, not implemented)
+#### Reordering
 
-Today, reconciliation compares an untouched occurrence's `orderInDay` with its slot's
-position. If a reorder renumbered the whole day, every renumbered neighbor would have to
-be marked rescheduled to keep its new value, which would stop later plan changes (time,
-template, removal) from reaching it. The plan for M4, without schema changes:
+Implemented in `DayOrdering` (pure, in `Models/`), `ScheduledWorkout.move(toPosition:)`,
+and the reconciler, without schema changes:
 
 1. **Only the moved occurrence becomes rescheduled.** It gets a value between its new
-   neighbors; nothing else on the day changes.
-2. **Spaced values.** New values are spaced by 1024: plan slots generate
-   `position × 1024`, workouts added by hand go 1024 after the last one, a move takes
-   the midpoint of its neighbors, and a move to the top or bottom goes 1024 before the
-   first or after the last. Values are `Int` and may be negative.
+   neighbors; nothing else on the day changes. Cancelled occurrences and occurrences
+   with a started or completed session cannot be moved.
+2. **Spaced values.** Values are spaced by 1024 (`DayOrdering.spacing`): plan slots
+   generate `position × 1024`, workouts added by hand go 1024 after the last one
+   (`DayOrdering.after`), a move takes the midpoint of its neighbors, and a move to the
+   top or bottom goes 1024 before the first or after the last. Values are `Int` and may
+   be negative.
 3. **No gap left.** After about ten moves into the same gap, the neighbors' values are
-   adjacent. The day is then renumbered (`index × 1024`, in its displayed order) in the
-   same transaction as the move. Renumbering keeps the displayed order, and is not a
+   adjacent. The day is then renumbered (`index × 1024`, in its new displayed order) in
+   the same transaction as the move. Renumbering keeps the displayed order and is not a
    user decision about the other occurrences, so it marks none of them rescheduled.
-4. **Reconciliation compares relative order, not values.** For this to be safe,
-   reconciliation changes: a plan's untouched occurrences on a day match the pattern
-   when they are in the order of their slots, whatever their values. Only when the
-   user reorders the slots in the plan editor are they out of order; reconciliation
-   then permutes the values those occurrences already have into slot order, so they
-   keep their places relative to other plans' workouts and workouts added by hand.
-   Time and template updates still reach renumbered neighbors, because they stay
-   untouched.
+4. **Reconciliation compares relative order, not values.** A plan's untouched
+   occurrences on a day match the pattern while they are in the order of their slots,
+   whatever their values (`DayOrdering.slotOrders`). When the user reorders the slots in
+   the plan editor, reconciliation hands out the values those occurrences already have
+   again in the new slot order, so they keep their places relative to other plans'
+   workouts and workouts added by hand. New occurrences take a value between their
+   neighbors. Time and template updates still reach renumbered neighbors, because they
+   stay untouched. `PlanPreview.keptChangedByUser` ignores order for the same reason.
 5. **Several plans on one day.** Each plan only orders its own occurrences, so plans
    never fight over a day. Equal values (two plans' first slots) are ordered by
-   creation, then ID (`DayOrderKey`), the same on every launch; the first reorder or
-   renumber on that day turns the displayed order into explicit values. Without rule 4,
-   inserting between two equal values from different plans would be impossible without
-   changing, and freezing, one of them.
+   creation, then ID (`DayOrderKey`), the same on every launch; the first move between
+   them renumbers the day and turns the displayed order into explicit values.
 6. **Deterministic and persistent.** The order is the stored values plus `DayOrderKey`;
    nothing depends on fetch order, and restarts and reconciliation keep it.
 
 Existing stored values (`0, 1, 2, …`) need no migration: rule 3 renumbers a day the
-first time a move needs a gap there. Tests to add with M4: repeated moves into one gap
-until renumbering, moves across two plans' equal values, restart, reconciliation after
-moves (no neighbor rescheduled, a later time or template change still reaches them), a
-slot reorder in the editor after manual moves, and explicit sort by time.
+first time a move needs a gap there. `DayOrderingTests` and `OccurrenceOperationsTests`
+cover repeated moves into one gap, moves across two plans' equal values, a restart,
+reconciliation after moves, later time and template changes, and a slot reorder in the
+editor after manual moves.
 
 ### Plan lifecycle
 
