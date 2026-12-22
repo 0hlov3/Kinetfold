@@ -50,7 +50,8 @@ make test DESTINATION='platform=iOS Simulator,name=iPhone 17,OS=27.3'
 (`build/ReleaseData`). It needs no simulator, signing certificate, or Apple account, and
 catches code that only compiles in Debug, such as a preview that uses the Debug-only
 sample data. Wrap such previews in `#if DEBUG`. Run it before a pull request; it does not
-replace archiving and validating a signed build for TestFlight.
+replace archiving and validating a signed build for TestFlight (see
+[releasing.md](releasing.md)).
 
 Build products and test results go to `build/` (git-ignored), not to Xcode's global
 DerivedData. Result bundles are in `build/Results/*.xcresult`; open them in Xcode, or
