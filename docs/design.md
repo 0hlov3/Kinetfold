@@ -204,8 +204,11 @@ colors are used. Check new screens in both (the screenshot test takes both, see
   offer reordering and deletion as VoiceOver actions (`rowActions`).
 - Hit targets are standard controls or full-width rows; an icon-only button in a row
   gets at least 44 × 44 pt (the week navigation chevrons).
-- `AccessibilityAuditUITests` runs Xcode's accessibility audit on the planner screens
-  (labels, hit regions, traits).
+- `AccessibilityAuditUITests` runs Xcode's accessibility audit on the calendar and plan
+  screens for element descriptions, hit regions, and traits. It excludes contrast and
+  Dynamic Type, which flag the system styles this design uses on purpose, and it does
+  not cover Today, the library, or the editors; check those at the largest text size in
+  screenshots and with VoiceOver.
 - Number fields use a numeric keyboard with a Done button to dismiss it.
 
 ## Localization

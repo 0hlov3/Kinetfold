@@ -75,6 +75,11 @@ Delivered in two pull requests, each reviewed on its own.
 - An unsigned Release build in CI (`make release-build`), and the app icon in its Any,
   Dark, and Tinted appearances
 
+## Next: first internal TestFlight beta (v0.1.0-beta.1)
+
+After Phase 4 is merged: the first signed archive, uploaded to TestFlight for internal
+testing. Signing uses the maintainer's local team; it is never committed.
+
 ## Phase 4.1: Calendar reservations and Apple Calendar
 
 Starts after Phase 4 has been reviewed.
@@ -122,6 +127,21 @@ they start to matter.
   checked at the largest Dynamic Type size in screenshots, and Xcode's accessibility
   audit runs on the planner screens in the UI tests. Nobody has navigated it with
   VoiceOver on a device or in the simulator yet.
+- **The automated accessibility audit is narrow.** `AccessibilityAuditUITests` checks
+  element descriptions, hit regions, and traits on the calendar and plan screens only.
+  It leaves out contrast and Dynamic Type (they flag system styles used on purpose and
+  `UICalendarView`'s fixed-size day numbers), and it does not cover Today, the workout
+  library, or the editors. Those are checked in screenshots; none of it replaces
+  VoiceOver testing.
+- **A plan cannot end before its first day has passed.** The earliest last day is the
+  start day, so a plan ended on its first day stays current until the next day, and
+  only then can it be archived. A plan that has not started yet can be archived or
+  deleted directly.
+- **Cancelled workouts have no list of their own.** The calendar hides them unless
+  "Show Cancelled Workouts" is on; cancelling stays final in Phase 4.
+- **No signed archive has been validated.** CI builds an unsigned Release build, and a
+  local unsigned archive contained all icon variants, but signing, App Store validation,
+  and TestFlight come with the first beta.
 - **iOS 26 has not been verified at runtime.** The deployment target is iOS 26.0, but the
   app has only run on iOS 27.3 (locally) and iOS 27.2 (CI). Install an iOS 26 simulator
   runtime and run the tests on it.
