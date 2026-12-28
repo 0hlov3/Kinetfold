@@ -172,7 +172,8 @@ Calendar (EventKit), Apple Health, and Garmin will each get a small service type
 their feature is built. A protocol is introduced only where a test or preview needs a
 substitute, for example around a network client. Garmin specifically: the domain model
 stays the source of truth, and import/export maps to and from it at the boundary, so no
-Garmin type leaks into the app's model.
+Garmin type leaks into the app's model. The Garmin design, and what blocks it, is in
+[garmin-integration.md](garmin-integration.md).
 
 ### Concurrency
 

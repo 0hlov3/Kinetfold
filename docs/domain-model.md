@@ -420,8 +420,8 @@ within the workout. Phase 5 will add to `SessionLog`, with a new format version:
 - the current `ExpandedStepID` and when it started
 - per executed step: start, end, and measured values (distance, average heart rate,
   pace or power)
-- the heart rate zone boundaries that were in effect, resolved from the user's zone
-  profile, so history keeps the values used even after the profile changes
+- per-step use of the heart rate zone bounds that Phase 4.2 freezes on the session when
+  it starts, so history keeps the values used even after the profile changes
 
 Until then, endurance workouts are not resumable at the step level.
 

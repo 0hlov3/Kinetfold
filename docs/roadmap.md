@@ -94,6 +94,53 @@ Starts after Phase 4 has been reviewed.
   and does not recreate events the user deleted. Links between workouts and events are
   device-local and are never synced.
 
+Delivered in two pull requests, each reviewed on its own:
+
+1. **Reserved durations:** `reservedMinutes` and the `SchemaV2` migration; plan editor,
+   scheduling, and occurrence editing. A reservation changed on one occurrence is an
+   override that plan changes keep.
+2. **Apple Calendar:** controls in a sheet opened from the Calendar tab; automatic
+   export covers a rolling window of eight weeks. Event links, and the record of events
+   the user deleted (so they are not recreated), are stored in a device-local file in
+   the app's storage, outside SwiftData.
+
+## Phase 4.2: Heart rate zones
+
+Local zone profiles, entered by hand. No network access and no Garmin code; the model
+leaves room for imported profiles later (see
+[garmin-integration.md](garmin-integration.md#heart-rate-zone-profiles)).
+
+- A general profile and optional running and cycling profiles: five zones with BPM
+  bounds, validated (increasing, contiguous, within sane limits). A profile records its
+  source (manual for now) and when it last changed.
+- Deterministic resolution: the activity's own profile, else the general one, else
+  none. Strength and custom activities use the general profile.
+- Templates and scheduled workouts keep referencing zones by number (the payload format
+  does not change); screens show the BPM range of the resolved profile next to the zone.
+- Sessions freeze the resolved bounds when they start, so history keeps the values that
+  were in effect after the profile changes.
+- A place to edit the profiles; where it lives is decided with the phase (there is no
+  settings screen yet).
+- The second schema migration (`SchemaV3`), after Phase 4.1's `SchemaV2`, with a test
+  that opens a store written by the previous version.
+
+## Phase 4.3: FIT workout export
+
+Export structured running and cycling workouts as FIT workout files, shared through the
+system share sheet, so they can reach Garmin and other devices without any API.
+
+- **Gated on a licence decision.** Garmin's FIT SDK licence forbids distributing the SDK
+  under a licence that requires source disclosure, which rules out bundling it in this
+  AGPL-3.0 app. The intended route is a small encoder written in the app from the
+  public protocol documentation, once its licence position is confirmed. See
+  [fit-export.md](fit-export.md).
+- Steps, repeat blocks, time, distance, and open goals, and heart rate zone, pace, and
+  power targets map to FIT workout steps; anything FIT cannot express is reported
+  before export instead of dropped silently.
+- Validated with the FIT SDK's tools during development and on real devices before
+  release; the tested devices and the import route are recorded in
+  [fit-export.md](fit-export.md).
+
 ## Phase 5: Doing a workout
 
 - Track a workout as you do it, resuming it after the app restarts
@@ -158,8 +205,8 @@ they start to matter.
   recorded until Phase 5 adds step progress.
 - **Unreadable store has no recovery path.** The app shows an error and leaves the file
   alone; there is no repair or export yet.
-- **No heart rate zone profiles.** Targets store zone numbers; per-activity profiles, and
-  storing the resolved values with each session, come with workout execution.
+- **No heart rate zone profiles.** Targets store zone numbers; profiles, and storing the
+  resolved values with each session, come in Phase 4.2.
 
 ## Ideas
 
@@ -187,11 +234,12 @@ Each integration is optional. The local schedule never depends on any of them, o
 account, or on network access. Nothing for them is built before their milestone: no
 provider abstractions, network services, or backend.
 
-- **FIT files:** export workouts as FIT workout files; import FIT activities as
-  sessions.
+- **FIT files:** import FIT activities as sessions (export is Phase 4.3).
 - **Garmin Connect:** send workouts through the official Garmin Connect Training API,
   then import Garmin activities and match them to scheduled workouts and sessions.
   Garmin types stay at the boundary; Kinetfold's model remains the source of truth.
+  Blocked on Garmin's terms and API access; the design and blockers are in
+  [garmin-integration.md](garmin-integration.md).
 - **Apple Health:** write completed workouts; read activities to match them to
   scheduled workouts.
 - **iCloud sync (CloudKit):** optional; needs occurrence deduplication and keeps
